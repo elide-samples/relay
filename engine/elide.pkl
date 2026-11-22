@@ -1,0 +1,51 @@
+amends "elide:project.pkl"
+
+import "elide:Jvm.pkl" as Jvm
+
+local rustVersion = "1.100.0"
+local mynaVersion = "0.19.0"
+
+name = "engine"
+description = "SQLite room store with Kotlin bindings."
+
+toolchain {
+  ["rust"] { version = rustVersion; profile = "minimal" }
+  // Myna only ships source, so tools/native.ts compiles its generator with Elide's javac.
+  ["myna"] {
+    version = mynaVersion
+    platforms {
+      ["any"] {
+        url = "https://github.com/elide-dev/myna/releases/download/v\(mynaVersion)/myna-source-\(mynaVersion).tar.gz"
+        integrity = "sha256-1jEAiH2wmMPqlvJwN/28OxkNs7SNuF2+RrZhcB091Vg="
+      }
+    }
+  }
+}
+
+extensions {
+  new {
+    from = "tools/native.ts"
+    config {
+      crate = "native"
+      seam = "native/relay_engine.seam"
+      library = "relay_engine"
+      rust = rustVersion
+      myna = mynaVersion
+    }
+  }
+}
+
+sources {
+  ["bindings"] { paths { ".dev/generated/java" } }
+  ["main"] {
+    dependsOn { "bindings" }
+    resources { new { from = ".dev/native"; into = "native" } }
+  }
+}
+
+jvm {
+  target = 25
+  flags { "--enable-native-access=ALL-UNNAMED" }
+}
+
+artifacts { ["engine"] = new Jvm.Jar {} }

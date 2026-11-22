@@ -1,0 +1,71 @@
+module relay_engine abi=1 target=aarch64-apple-darwin java_package=relay.engine.generated java_class=RelayNative rust_implementation=trait
+
+enum Status type=i32
+  value ok = 0
+  value invalid = 1
+  value unauthorized = 2
+  value forbidden = 3
+  value not_found = 4
+  value full = 5
+  value too_large = 6
+  value failed = 7
+end
+
+enum Content type=i32
+  value json = 0
+  value jpeg = 1
+  value png = 2
+  value gif = 3
+  value webp = 4
+end
+
+opaque Store
+resource Store representation=native threading=shared create=open destroy=close
+
+opaque Reply
+resource Reply representation=native threading=shared create=request,putMedia destroy=release
+
+# directory is a UTF-8 path. Returns null if the store could not be opened.
+borrow open directory length=directoryLength lifetime=call
+import open symbol=relay_open return=ptr<Store> error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
+  param directory type=ptr<u8> nullable=false ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract
+  param directoryLength type=u64
+end
+import close symbol=relay_close return=void error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
+  param store type=ptr<Store> nullable=false ownership=transferred_to_callee access=read_write
+end
+# nowMs is Unix time in milliseconds.
+borrow request body length=bodyLength lifetime=call
+import request symbol=relay_request return=ptr<Reply> error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
+  param store type=ptr<Store> nullable=false ownership=borrowed access=read
+  param body type=ptr<u8> nullable=false ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract
+  param bodyLength type=u64
+  param nowMs type=i64
+end
+# meta is JSON and image is the upload as received.
+borrow putMedia meta length=metaLength lifetime=call
+borrow putMedia image length=imageLength lifetime=call
+import putMedia symbol=relay_put_media return=ptr<Reply> error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
+  param store type=ptr<Store> nullable=false ownership=borrowed access=read
+  param meta type=ptr<u8> nullable=false ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract
+  param metaLength type=u64
+  param image type=ptr<u8> nullable=false ownership=borrowed access=read nocapture=true@explicit_contract readonly=true@explicit_contract
+  param imageLength type=u64
+  param nowMs type=i64
+end
+import release symbol=relay_reply_release return=void error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
+  param reply type=ptr<Reply> nullable=false ownership=transferred_to_callee access=read_write
+end
+import replyStatus symbol=relay_reply_status return=i32 enum=Status error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
+  param reply type=ptr<Reply> nullable=false ownership=borrowed access=read
+end
+import replyContent symbol=relay_reply_content return=i32 enum=Content error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
+  param reply type=ptr<Reply> nullable=false ownership=borrowed access=read
+end
+# Only valid until the reply is released.
+import replyData symbol=relay_reply_data return=ptr<u8> error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
+  param reply type=ptr<Reply> nullable=false ownership=borrowed access=read
+end
+import replyLength symbol=relay_reply_length return=u64 error=no_failure nounwind=true@explicit_contract native_leaf=false@explicit_contract
+  param reply type=ptr<Reply> nullable=false ownership=borrowed access=read
+end

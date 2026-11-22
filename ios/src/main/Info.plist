@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged over the Info.plist Elide generates from elide.pkl. -->
+<plist version="1.0">
+<dict>
+  <!-- 127.0.0.1 works because the simulator uses the Mac's network. -->
+  <key>RelayServer</key>
+  <string>http://127.0.0.1:8787</string>
+  <!-- The dev server is plain HTTP. -->
+  <key>NSAppTransportSecurity</key>
+  <dict>
+    <key>NSAllowsLocalNetworking</key>
+    <true/>
+  </dict>
+</dict>
+</plist>

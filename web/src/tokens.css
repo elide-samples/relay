@@ -1,0 +1,130 @@
+/* Generated from the Relay design system's tokens.json. */
+:root, [data-theme="light"] {
+  --color-bg: #eef0f4;
+  --color-surface: #e1e5ec;
+  --color-text: #1b1f2a;
+  --color-accent: #34508f;
+  --color-accent-2: #d9785b;
+  --color-divider: rgba(27, 31, 42, 0.16);
+  --color-brand: #34508f;
+  --color-brand-2: #d9785b;
+  --color-field: #fafbfd;
+  --color-media: #0e1016;
+  --color-on-media: #f1f5ff;
+  --color-neutral-100: #f1f5ff;
+  --color-neutral-200: #e1e8f7;
+  --color-neutral-300: #ccd4e7;
+  --color-neutral-400: #afb7cc;
+  --color-neutral-500: #8f98ad;
+  --color-neutral-600: #727a8e;
+  --color-neutral-700: #575d6e;
+  --color-neutral-800: #3d424e;
+  --color-neutral-900: #282b33;
+  --color-accent-100: #f0f5ff;
+  --color-accent-200: #dde8ff;
+  --color-accent-300: #c1d5fd;
+  --color-accent-400: #94b6fe;
+  --color-accent-500: #7396e2;
+  --color-accent-600: #5878be;
+  --color-accent-700: #405b96;
+  --color-accent-800: #2d416c;
+  --color-accent-900: #1e2b45;
+  --color-accent-2-100: #fff2ee;
+  --color-accent-2-200: #fee0d7;
+  --color-accent-2-300: #ffc5b3;
+  --color-accent-2-400: #fe997b;
+  --color-accent-2-500: #e17655;
+  --color-accent-2-600: #bc593b;
+  --color-accent-2-700: #944128;
+  --color-accent-2-800: #6b2d1b;
+  --color-accent-2-900: #451f14;
+  --shadow-sm: 0 1px 2px rgba(27, 31, 42, 0.14);
+  --shadow-md: 0 3px 10px rgba(27, 31, 42, 0.16);
+  --shadow-lg: 0 12px 32px rgba(27, 31, 42, 0.22);
+  --volume-raised: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -2px 3px rgba(27, 31, 42, 0.07), 0 1px 2px rgba(27, 31, 42, 0.1), 0 6px 14px -8px rgba(27, 31, 42, 0.3);
+  --volume-pressed: inset 0 2px 5px rgba(27, 31, 42, 0.18);
+  --volume-inset: inset 0 2px 4px rgba(27, 31, 42, 0.09), inset 0 -1px 0 rgba(255, 255, 255, 0.6);
+  --volume-fill: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -3px 6px rgba(0, 0, 0, 0.16), 0 2px 3px rgba(27, 31, 42, 0.14), 0 10px 20px -10px rgba(27, 31, 42, 0.45);
+  --volume-soft: inset 0 3px 2px rgba(255, 255, 255, 0.45), inset 0 -4px 8px rgba(27, 31, 42, 0.1);
+}
+[data-theme="dark"] {
+  --color-bg: #12151c;
+  --color-surface: #1e232d;
+  --color-text: #e8ebf1;
+  --color-accent: #8ea5dc;
+  --color-accent-2: #e8927a;
+  --color-divider: rgba(232, 235, 241, 0.16);
+  --color-brand: #34508f;
+  --color-brand-2: #d9785b;
+  --color-field: #0a0c11;
+  --color-media: #07080b;
+  --color-on-media: #f1f5ff;
+  --color-neutral-100: #282b33;
+  --color-neutral-200: #3d424e;
+  --color-neutral-300: #575d6e;
+  --color-neutral-400: #727a8e;
+  --color-neutral-500: #8f98ad;
+  --color-neutral-600: #afb7cc;
+  --color-neutral-700: #ccd4e7;
+  --color-neutral-800: #e1e8f7;
+  --color-neutral-900: #f1f5ff;
+  --color-accent-100: #1e2b45;
+  --color-accent-200: #2d416c;
+  --color-accent-300: #405b96;
+  --color-accent-400: #5878be;
+  --color-accent-500: #7396e2;
+  --color-accent-600: #94b6fe;
+  --color-accent-700: #c1d5fd;
+  --color-accent-800: #dde8ff;
+  --color-accent-900: #f0f5ff;
+  --color-accent-2-100: #451f14;
+  --color-accent-2-200: #6b2d1b;
+  --color-accent-2-300: #944128;
+  --color-accent-2-400: #bc593b;
+  --color-accent-2-500: #e17655;
+  --color-accent-2-600: #fe997b;
+  --color-accent-2-700: #ffc5b3;
+  --color-accent-2-800: #fee0d7;
+  --color-accent-2-900: #fff2ee;
+  --shadow-sm: 0 0 0 1px rgba(232, 235, 241, 0.08);
+  --shadow-md: 0 0 0 1px rgba(232, 235, 241, 0.08), 0 4px 14px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 0 0 1px rgba(232, 235, 241, 0.1), 0 14px 36px rgba(0, 0, 0, 0.55);
+  --volume-raised: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -2px 3px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 16px -8px rgba(0, 0, 0, 0.6);
+  --volume-pressed: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+  --volume-inset: inset 0 2px 5px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  --volume-fill: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -3px 6px rgba(0, 0, 0, 0.18), 0 2px 4px rgba(0, 0, 0, 0.4), 0 10px 22px -10px rgba(0, 0, 0, 0.7);
+  --volume-soft: inset 0 2px 1px rgba(255, 255, 255, 0.1), inset 0 -4px 8px rgba(0, 0, 0, 0.25);
+}
+:root {
+  --space-1: 4.4px;
+  --space-2: 8.8px;
+  --space-3: 13.2px;
+  --space-4: 17.6px;
+  --space-6: 26.4px;
+  --space-8: 35.2px;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --font-heading-weight: 600;
+  --font-heading: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, sans-serif;
+}
+.heading-1 { font-family: var(--font-heading); font-size: 42px; line-height: 1.12; font-weight: 600; letter-spacing: -0.015em; }
+.heading-2 { font-family: var(--font-heading); font-size: 32px; line-height: 1.12; font-weight: 600; letter-spacing: -0.015em; }
+.heading-3 { font-family: var(--font-heading); font-size: 25px; line-height: 1.12; font-weight: 600; letter-spacing: -0.015em; }
+.heading-4 { font-family: var(--font-heading); font-size: 20px; line-height: 1.12; font-weight: 600; letter-spacing: -0.015em; }
+.heading-5 { font-family: var(--font-heading); font-size: 16px; line-height: 1.12; font-weight: 600; letter-spacing: -0.015em; }
+.heading-6 { font-family: var(--font-heading); font-size: 13px; line-height: 1.12; font-weight: 600; letter-spacing: 0.08em; }
+.screen-title { font-family: var(--font-heading); font-size: 40px; line-height: 1.12; font-weight: 600; letter-spacing: -0.015em; }
+.sheet-title { font-family: var(--font-heading); font-size: 25px; line-height: 1.12; font-weight: 600; }
+.header-title { font-family: var(--font-heading); font-size: 19px; line-height: 1.15; font-weight: 600; }
+.button-label { font-family: var(--font-heading); font-size: 17px; line-height: 1.2; font-weight: 600; }
+.keypad-digit { font-family: var(--font-heading); font-size: 26px; font-weight: 600; }
+.pin-digit { font-family: var(--font-heading); font-size: 28px; font-weight: 600; }
+.body-text { font-family: var(--font-body); font-size: 15px; line-height: 1.55; font-weight: 400; }
+.input-text { font-family: var(--font-body); font-size: 17px; font-weight: 400; }
+.list-name { font-family: var(--font-body); font-size: 17px; font-weight: 600; }
+.bubble-text { font-family: var(--font-body); font-size: 15px; line-height: 1.4; font-weight: 400; }
+.preview-text { font-family: var(--font-body); font-size: 14px; font-weight: 400; }
+.label-text { font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+.meta-text { font-family: var(--font-body); font-size: 11px; font-weight: 400; }

@@ -1,0 +1,40 @@
+amends "elide:project.pkl"
+
+import "elide:Ios.pkl" as Ios
+
+local ui = project("ui")
+
+name = "ios"
+version = "1.0.0"
+description = "The Relay iOS client, a SwiftUI shell around the shared Compose screens."
+
+ios {
+  bundleId = "relay.app"
+  displayName = "Relay"
+  deploymentTarget = "17.0"
+  // src/main/kotlin and the ui library are linked into a single framework. The Swift code imports it
+  // under this name.
+  kotlinFramework = "RelayKit"
+  simulator {
+    name = "Relay"
+    deviceType = "iPhone 17 Pro"
+  }
+}
+
+kotlin {
+  features {
+    compose = true
+  }
+}
+
+dependencies {
+  maven {
+    packages {
+      ui
+    }
+  }
+}
+
+artifacts {
+  ["app"] = new Ios.IosApp {}
+}

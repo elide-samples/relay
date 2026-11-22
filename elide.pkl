@@ -1,0 +1,22 @@
+amends "elide:project.pkl"
+
+import "pkl:platform"
+
+name = "relay"
+description = "Group chat with four-digit room codes."
+version = "1.0.0"
+
+toolchain {
+  ["elide"] = ">=1.6.4"
+}
+
+workspace {
+  members {
+    "engine"
+    "server"
+    "web"
+    "ui"
+    "android"
+    when (platform.current.operatingSystem.name == "macOS") { "ios" }
+  }
+}

@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="24"
+  android:viewportHeight="24">
+  <!-- The app icon mark at 20 units wide, with the ring cut out of the light circle. -->
+  <path
+    android:pathData="M14.51,6.03 A6.62,6.62 0 1,0 6.96,15.46 A7.63,7.63 0 0,1 14.51,6.03 Z"
+    android:fillColor="#FFFFFFFF" />
+  <path
+    android:pathData="M7.76,13.65 a6.62,6.62 0 1,0 13.24,0 a6.62,6.62 0 1,0 -13.24,0 Z"
+    android:fillColor="#FFFFFFFF" />
+</vector>

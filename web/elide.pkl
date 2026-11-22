@@ -1,0 +1,10 @@
+amends "elide:project.pkl"
+
+import "elide:Web.pkl" as Web
+
+name = "web"
+description = "Landing page and live server stats."
+
+artifacts {
+  ["site"] = new Web.StaticSite { srcs = "src/" }
+}

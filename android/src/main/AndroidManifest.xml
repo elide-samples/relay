@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Elide fills in the SDK levels from elide.pkl. The element has to come before <application>,
+       otherwise Android doesn't size the activity for the target SDK. -->
+  <uses-sdk />
+  <!-- Cleartext is allowed because the dev server is plain HTTP. -->
+  <application android:usesCleartextTraffic="true">
+    <activity android:name=".MainActivity" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize" />
+    <!-- Keeps the event stream open in the background, since there's no push service. -->
+    <service android:name=".RelayService" android:exported="false" android:foregroundServiceType="specialUse">
+      <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps a chat stream open to deliver messages" />
+    </service>
+  </application>
+</manifest>

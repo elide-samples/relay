@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Make a room and share it with your friends, that's it, that's the app">
+<title>Relay | Chat without the noise</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="bundle.css">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<header class="wrap site-header">
+  <a class="brand" href="#top">
+    <span class="app-icon" aria-hidden="true"><i></i><i></i></span>
+    <span>Relay</span>
+  </a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#stats">Live stats</a>
+    <button type="button" class="icon-btn icon-btn-surface" id="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false"><svg class="icon-sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg class="icon-moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    <a class="btn btn-surface btn-md" href="#get-app">Get the app</a>
+  </nav>
+</header>
+
+<main>
+  <section id="top" class="wrap hero">
+    <div class="hero-copy">
+      <h1 class="one-line">Chat without the <em>noise</em></h1>
+      <p class="hero-sub one-line">Make a room and share it with your friends, that's it, that's the app</p>
+    </div>
+
+    <div class="hero-grid">
+      <div class="hero-left">
+        <form class="join" id="join-form" novalidate>
+          <label for="pin-entry">Have a code? Type it in.</label>
+          <div class="pin-hit">
+            <div class="pin-wells" id="pin-wells" aria-hidden="true">
+              <div class="pin-well" data-state="active"></div><div class="pin-well" data-state="empty"></div><div class="pin-well" data-state="empty"></div><div class="pin-well" data-state="empty"></div>
+            </div>
+            <input id="pin-entry" name="code" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-describedby="join-hint">
+          </div>
+          <div class="join-actions">
+            <button type="submit" class="btn btn-primary btn-md" id="join-btn" disabled>Join room</button>
+            <button type="button" class="btn btn-surface btn-md">Create a room</button>
+          </div>
+          <p class="join-hint" id="join-hint" aria-live="polite"></p>
+        </form>
+
+        <div class="stats" id="stats">
+          <div class="stats-live"><span class="live-dot" aria-hidden="true"></span><span>Relay right now</span></div>
+          <dl aria-live="polite">
+            <div class="stat"><dt>People online</dt><dd data-stat="online">—</dd></div>
+            <div class="stat"><dt>Open rooms</dt><dd data-stat="rooms">—</dd></div>
+            <div class="stat"><dt>Messages sent</dt><dd data-stat="messages">—</dd></div>
+            <div class="stat"><dt>Media uploaded</dt><dd data-stat="mediaBytes">—</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="blob blob-1" aria-hidden="true"></div>
+        <div class="blob blob-2" aria-hidden="true"></div>
+        <div class="blob blob-3" aria-hidden="true"></div>
+        <div class="room" role="img" aria-label="Example room called Saturday hike, code 4071, with a short conversation">
+          <div class="room-head">
+            <span class="portrait" aria-hidden="true" style="width:40px;height:40px;background:var(--color-accent-100)"><i style="left:58%;top:22%;width:18%;height:18%;border-radius:50%;background:var(--color-accent-2-500)"></i><i style="left:-5%;top:56%;width:110%;height:90%;border-radius:50%;background:var(--color-accent-500)"></i></span>
+            <div class="room-title"><strong>Saturday hike</strong><span>Code 4071 · 5 people</span></div>
+            <span class="status-chip status-online">Online</span>
+          </div>
+          <div class="group">
+            <div class="msg">
+              <div class="msg-sender">
+                <span class="portrait gem" aria-hidden="true"><i></i><i></i></span>
+                Inês
+              </div>
+              <div class="bubble">Trailhead at 8? The lot fills up early.</div>
+            </div>
+            <div class="msg"><div class="bubble">I'll bring the stove and coffee</div></div>
+            <div class="msg">
+              <button type="button" class="bubble bubble-photo" aria-label="Photo: hills and a trail">
+                <img class="washed" src="assets/trail.svg" alt="">
+              </button>
+              <div class="msg-meta">21:12</div>
+            </div>
+          </div>
+          <div class="group outgoing">
+            <div class="msg"><div class="bubble bubble-mine">8 works. I'm picking Teo up on the way</div></div>
+            <div class="msg">
+              <div class="bubble bubble-mine">Same loop as last time, about 11 km</div>
+              <div class="msg-meta">21:14</div>
+            </div>
+          </div>
+          <div class="group">
+            <div class="msg">
+              <div class="msg-sender">
+                <span class="portrait moon" aria-hidden="true"><i></i><i></i></span>
+                Teo
+              </div>
+              <div class="bubble">I gave the code to my sister, she's coming too</div>
+              <div class="msg-meta">21:15</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="wrap how">
+    <h2>How a room works</h2>
+    <div class="steps">
+        <div class="step">
+          <span class="portrait" role="img" aria-label="Room" style="width:56px;height:56px;background:var(--color-accent-2-100)"><i style="left:32%;top:24%;width:36%;height:52%;border-radius:999px 999px 10% 10%;background:var(--color-brand)"></i><i style="left:56%;top:52%;width:7%;height:7%;border-radius:50%;background:var(--color-brand-2)"></i></span>
+          <h3>Create a room</h3>
+          <p>Give it a name if you like. You get a four-digit code, something like 4071, and anyone who has it can join.</p>
+        </div>
+        <div class="step">
+          <span class="portrait" role="img" aria-label="Friends" style="width:56px;height:56px;background:var(--color-accent-200)"><i style="left:37%;top:22%;width:26%;height:26%;border-radius:50%;background:var(--color-accent-2-500)"></i><i style="left:23%;top:48%;width:26%;height:26%;border-radius:50%;background:var(--color-accent-600)"></i><i style="left:51%;top:48%;width:26%;height:26%;border-radius:50%;background:var(--color-accent-500)"></i></span>
+          <h3>Pass the code along</h3>
+          <p>Text it to your friends or just say it out loud. It's four digits, nobody needs to write it down.</p>
+        </div>
+        <div class="step">
+          <span class="portrait" role="img" aria-label="Conversation" style="width:56px;height:56px;background:var(--color-accent-2-200)"><i style="left:27%;top:27%;width:46%;height:46%;border-radius:0 80% 0 80%;background:var(--color-accent-2-600)"></i></span>
+          <h3>Talk and share photos</h3>
+          <p>Everyone with the code ends up in the same thread and can send messages and photos.</p>
+        </div>
+    </div>
+  </section>
+
+  <section id="get-app" class="wrap get-app">
+    <div class="get-app-box">
+      <div class="get-app-copy">
+        <span class="app-icon" aria-hidden="true"><i></i><i></i></span>
+        <div>
+          <h2>Relay for iOS and Android</h2>
+          <p>Codes work the same on both, so it doesn't matter what phone your friends have.</p>
+        </div>
+      </div>
+      <div class="store-buttons">
+        <!-- Neither app has a store listing yet. -->
+        <a class="btn btn-surface btn-lg" href="#ios-store-url"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>Download for iOS</a>
+        <a class="btn btn-surface btn-lg" href="#android-store-url"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>Download for Android</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Relay</span>
+    <nav aria-label="Footer">
+      <a href="#privacy">Privacy</a>
+      <a href="#terms">Terms</a>
+      <a href="#status">Service status</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

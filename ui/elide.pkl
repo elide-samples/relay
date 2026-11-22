@@ -1,0 +1,62 @@
+amends "elide:project.pkl"
+
+import "elide:Android.pkl" as Android
+import "elide:Ios.pkl" as Ios
+import "pkl:platform"
+
+// Elide's iOS target requires an Apple silicon Mac.
+local appleSilicon =
+  platform.current.operatingSystem.name == "macOS" && platform.current.processor.architecture == "aarch64"
+
+name = "ui"
+description = "Shared Compose screens and client state for the Android and iOS apps."
+
+android {
+  namespace = "relay.ui"
+  compileSdk = 36
+  minSdk = 30
+}
+
+ios = if (appleSilicon) new Ios.IosSettings { bundleId = "relay.ui" } else null
+
+// Declared explicitly so the source set names stay the same when iOS is disabled.
+sources {
+  ["commonMain"] { platform = "common" }
+  ["commonTest"] { platform = "common"; type = "test" }
+}
+
+kotlin {
+  features {
+    compose = true
+    serialization = true
+  }
+}
+
+dependencies {
+  maven {
+    packages {
+      "org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0"
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0"
+    }
+  }
+  // Compose for Android comes from Google's artifacts and Compose for iOS from JetBrains'.
+  android {
+    // Keep this on the Jetpack Compose version that the Compose Multiplatform release below is based on.
+    compose { version = "1.12.1"; modules { "foundation"; "animation" } }
+  }
+  ios {
+    packages {
+      when (appleSilicon) {
+        "org.jetbrains.compose.foundation:foundation:1.12.2"
+        "org.jetbrains.compose.animation:animation:1.12.2"
+      }
+    }
+  }
+}
+
+artifacts {
+  ["ui"] = new Android.AndroidAar {}
+  when (appleSilicon) {
+    ["ui-ios"] = new Ios.IosLibrary { name = "ui" }
+  }
+}

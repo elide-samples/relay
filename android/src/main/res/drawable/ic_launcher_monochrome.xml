@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="108dp"
+  android:height="108dp"
+  android:viewportWidth="108"
+  android:viewportHeight="108">
+  <!-- Single-colour version of the foreground mark, with the ring cut out of the light circle. -->
+  <path
+    android:pathData="M61.54,41.4 A16.56,16.56 0 1,0 42.66,64.99 A19.08,19.08 0 0,1 61.54,41.4 Z"
+    android:fillColor="#FFFFFFFF" />
+  <path
+    android:pathData="M44.64,60.48 a16.56,16.56 0 1,0 33.12,0 a16.56,16.56 0 1,0 -33.12,0 Z"
+    android:fillColor="#FFFFFFFF" />
+</vector>

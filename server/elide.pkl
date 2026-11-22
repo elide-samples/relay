@@ -1,0 +1,65 @@
+amends "elide:project.pkl"
+
+import "pkl:platform"
+
+local engine = project("engine")
+local ktor = "3.6.1"
+local bemo = "0.5.0"
+local netty = "4.2.19.Final"
+
+local os = platform.current.operatingSystem.name
+local arch = platform.current.processor.architecture
+
+// Bemo only publishes native libraries for these two hosts. Anywhere else, run with RELAY_TRANSPORT=netty.
+local bemoNative =
+  if (os == "macOS" && arch == "aarch64") "osx-aarch64"
+  else if (os == "Linux" && arch == "amd64") "linux-x86_64-gnu"
+  else null
+
+name = "server"
+description = "The Relay HTTP API on Ktor and Netty, with Bemo as the transport and the Rust engine for storage."
+
+jvm {
+  main = "relay.server.MainKt"
+  flags { "--enable-native-access=ALL-UNNAMED" }
+}
+
+kotlin {
+  features {
+    serialization = true
+  }
+}
+
+dependencies {
+  maven {
+    packages {
+      engine
+      "io.ktor:ktor-server-netty-jvm:\(ktor)"
+      "org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0"
+      "org.slf4j:slf4j-simple:2.0.19"
+      "dev.elide.bemo:bemo-netty:\(bemo)"
+      "dev.elide.bemo:bemo-ffm:\(bemo)"
+
+      // All Netty modules are pinned to Bemo's Netty version, the same way Bemo's Ktor example does it.
+      "io.netty:netty-common:\(netty)"
+      "io.netty:netty-buffer:\(netty)"
+      "io.netty:netty-transport:\(netty)"
+      "io.netty:netty-resolver:\(netty)"
+      "io.netty:netty-resolver-dns:\(netty)"
+      "io.netty:netty-handler:\(netty)"
+      "io.netty:netty-codec:\(netty)"
+      "io.netty:netty-codec-http3:\(netty)"
+      "io.netty:netty-codec-base:\(netty)"
+      "io.netty:netty-codec-compression:\(netty)"
+      "io.netty:netty-codec-http:\(netty)"
+      "io.netty:netty-codec-http2:\(netty)"
+      "io.netty:netty-codec-dns:\(netty)"
+      "io.netty:netty-transport-native-unix-common:\(netty)"
+      "io.netty:netty-transport-classes-epoll:\(netty)"
+      "io.netty:netty-transport-classes-kqueue:\(netty)"
+    }
+    runtimeOnly {
+      when (bemoNative != null) { "dev.elide.bemo:bemo-ffm:\(bemo):\(bemoNative)" }
+    }
+  }
+}

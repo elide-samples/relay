@@ -1,0 +1,8 @@
+<resources>
+  <!-- Compose draws the whole UI. This only gives the window the same background as the first frame so launch doesn't flash. -->
+  <style name="Theme.Relay" parent="android:Theme.DeviceDefault.DayNight">
+    <item name="android:windowActionBar">false</item>
+    <item name="android:windowNoTitle">true</item>
+    <item name="android:windowBackground">@color/relay_background</item>
+  </style>
+</resources>

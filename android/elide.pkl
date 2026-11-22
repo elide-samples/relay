@@ -1,0 +1,70 @@
+amends "elide:project.pkl"
+
+import "elide:Android.pkl" as Android
+
+local ui = project("ui")
+
+name = "android"
+version = "1.0.0"
+description = "The Relay Android client."
+
+android {
+  namespace = "relay.app"
+  compileSdk = 36
+  minSdk = 30
+  
+  device {
+    avd = "Relay"
+    systemImage = "system-images;android-37.0;google_apis_playstore;arm64-v8a"
+    deviceProfile = "pixel_8_pro"
+  }
+
+  application {
+    label = "@string/app_name"
+    icon = "@mipmap/ic_launcher"
+    roundIcon = "@mipmap/ic_launcher"
+    theme = "@style/Theme.Relay"
+    allowBackup = false
+    activities { ["MainActivity"] { launcher = true } }
+    permissions {
+      "android.permission.INTERNET"
+      "android.permission.POST_NOTIFICATIONS"
+      "android.permission.FOREGROUND_SERVICE"
+      "android.permission.FOREGROUND_SERVICE_SPECIAL_USE"
+    }
+  }
+  resources {
+    strings {
+      ["app_name"] = "Relay"
+      // 10.0.2.2 is how the emulator reaches the host machine's localhost.
+      ["server_url"] = "http://10.0.2.2:8787"
+    }
+  }
+}
+
+kotlin {
+  features {
+    compose = true
+  }
+}
+
+dependencies {
+  maven {
+    packages {
+      ui
+      "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0"
+    }
+  }
+  android {
+    androidx {
+      ["activity-compose"] = "1.9.3"
+      // emoji2 comes in with Compose 1.12 and needs lifecycle-process at startup, but the resolver doesn't pick it up.
+      ["lifecycle-process"] = "2.9.4"
+    }
+    compose { version = "1.12.1"; modules { "foundation"; "animation"; "ui-tooling" } }
+  }
+}
+
+artifacts {
+  ["app"] = new Android.AndroidApk {}
+}

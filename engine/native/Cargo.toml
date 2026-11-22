@@ -1,0 +1,16 @@
+[package]
+name = "relay-engine"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "relay_engine"
+crate-type = ["cdylib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.43", features = ["bundled"] }
+imagesize = "0.15"
+getrandom = "0.4"

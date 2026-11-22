@@ -1,0 +1,8 @@
+<resources>
+  <!-- Window background behind Compose. The dark value is in values-night. -->
+  <color name="relay_background">#FFEEF0F4</color>
+  <!-- App icon colours, the same in light and dark. -->
+  <color name="relay_brand">#FF34508F</color>
+  <color name="relay_brand_2">#FFD9785B</color>
+  <color name="relay_on_media">#FFF1F5FF</color>
+</resources>

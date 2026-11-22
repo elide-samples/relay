@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- The design system's app icon (.app-icon) at 64 px; a favicon can't read the CSS tokens. -->
+  <defs>
+    <clipPath id="icon"><rect width="64" height="64" rx="14.4"/></clipPath>
+  </defs>
+  <g clip-path="url(#icon)">
+    <rect width="64" height="64" fill="#34508f"/>
+    <circle cx="25.6" cy="27.52" r="14.72" fill="#f1f5ff"/>
+    <circle cx="38.4" cy="37.76" r="15.84" fill="#34508f"/>
+    <circle cx="38.4" cy="37.76" r="14.72" fill="#d9785b"/>
+  </g>
+</svg>
