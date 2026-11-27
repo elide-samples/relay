@@ -14,7 +14,7 @@ android {
   minSdk = 30
   
   device {
-    avd = "Relay"
+    name = "Relay"
     systemImage = "system-images;android-37.0;google_apis_playstore;arm64-v8a"
     deviceProfile = "pixel_8_pro"
   }
@@ -49,13 +49,9 @@ kotlin {
 }
 
 dependencies {
-  maven {
-    packages {
-      ui
-      "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0"
-    }
-  }
-  android {
+  ui
+  "maven:org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0"
+  new Android.Libraries {
     androidx {
       ["activity-compose"] = "1.9.3"
       // emoji2 comes in with Compose 1.12 and needs lifecycle-process at startup, but the resolver doesn't pick it up.

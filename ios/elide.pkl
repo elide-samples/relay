@@ -12,12 +12,9 @@ ios {
   bundleId = "relay.app"
   displayName = "Relay"
   deploymentTarget = "17.0"
-  // src/main/kotlin and the ui library are linked into a single framework. The Swift code imports it
-  // under this name.
-  kotlinFramework = "RelayKit"
   simulator {
     name = "Relay"
-    deviceType = "iPhone 17 Pro"
+    deviceType = "iphone-17-pro"
   }
 }
 
@@ -25,14 +22,15 @@ kotlin {
   features {
     compose = true
   }
+  native {
+    // src/main/kotlin and the ui library are linked into a single framework. The Swift code imports it
+    // under this name.
+    framework = "RelayKit"
+  }
 }
 
 dependencies {
-  maven {
-    packages {
-      ui
-    }
-  }
+  ui
 }
 
 artifacts {

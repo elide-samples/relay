@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
@@ -23,10 +24,15 @@ export default ({ task, config, layout }: ElideBuild) => {
       outputs: [MYNA_JAR],
       prepare: (ctx) => {
         ctx.inputs.value("myna", ctx.config.myna);
+        ctx.inputs.value("mynaIntegrity", ctx.config.mynaIntegrity);
       },
     },
     (ctx) => {
-      const home = join(ctx.layout.dependencies, "toolchains", "myna", String(ctx.config.myna));
+      // Elide links a downloaded tool at <name>/<version>/<digest>, the digest being the first
+      // 12 hex characters of the archive's SHA-256, which is what the integrity pin holds.
+      const sha256 = String(ctx.config.mynaIntegrity).replace(/^sha256-/, "");
+      const digest = Buffer.from(sha256, "base64").toString("hex").slice(0, 12);
+      const home = join(ctx.layout.dependencies, "toolchains", "myna", String(ctx.config.myna), digest);
       const compiled = ctx.tools.javac({
         sources: [join(home, "src/main/java")],
         out: MYNA_CLASSES,

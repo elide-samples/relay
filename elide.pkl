@@ -20,3 +20,14 @@ workspace {
     when (platform.current.operatingSystem.name == "macOS") { "ios" }
   }
 }
+
+// One version of each for every project of the workspace: `android` asks for newer releases than
+// the `ui` library it reads resolves on its own.
+dependencyResolution {
+  maven {
+    pins {
+      ["org.jetbrains.kotlinx:kotlinx-coroutines-android"] = "1.11.0"
+      ["androidx.activity:activity"] = "1.9.3"
+    }
+  }
+}

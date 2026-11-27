@@ -4,6 +4,7 @@ import "elide:Jvm.pkl" as Jvm
 
 local rustVersion = "1.100.0"
 local mynaVersion = "0.19.0"
+local mynaChecksum = "sha256-1jEAiH2wmMPqlvJwN/28OxkNs7SNuF2+RrZhcB091Vg="
 
 name = "engine"
 description = "SQLite room store with Kotlin bindings."
@@ -16,7 +17,7 @@ toolchain {
     platforms {
       ["any"] {
         url = "https://github.com/elide-dev/myna/releases/download/v\(mynaVersion)/myna-source-\(mynaVersion).tar.gz"
-        integrity = "sha256-1jEAiH2wmMPqlvJwN/28OxkNs7SNuF2+RrZhcB091Vg="
+        integrity = mynaChecksum
       }
     }
   }
@@ -24,13 +25,14 @@ toolchain {
 
 extensions {
   new {
-    from = "tools/native.ts"
+    from = "file:tools/native.ts"
     config {
       crate = "native"
       seam = "native/relay_engine.seam"
       library = "relay_engine"
       rust = rustVersion
       myna = mynaVersion
+      mynaIntegrity = mynaChecksum
     }
   }
 }

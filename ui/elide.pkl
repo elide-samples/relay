@@ -2,6 +2,7 @@ amends "elide:project.pkl"
 
 import "elide:Android.pkl" as Android
 import "elide:Ios.pkl" as Ios
+import "elide:Kotlin.pkl" as Kotlin
 import "pkl:platform"
 
 // Elide's iOS target requires an Apple silicon Mac.
@@ -33,22 +34,19 @@ kotlin {
 }
 
 dependencies {
-  maven {
-    packages {
-      "org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0"
-      "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0"
-    }
-  }
+  "maven:org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0"
+  "maven:org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0"
   // Compose for Android comes from Google's artifacts and Compose for iOS from JetBrains'.
-  android {
+  new Android.Libraries {
     // Keep this on the Jetpack Compose version that the Compose Multiplatform release below is based on.
     compose { version = "1.12.1"; modules { "foundation"; "animation" } }
   }
-  ios {
-    packages {
+  new {
+    consumers = Kotlin.nativeCompilations
+    requests {
       when (appleSilicon) {
-        "org.jetbrains.compose.foundation:foundation:1.12.2"
-        "org.jetbrains.compose.animation:animation:1.12.2"
+        "maven:org.jetbrains.compose.foundation:foundation:1.12.2"
+        "maven:org.jetbrains.compose.animation:animation:1.12.2"
       }
     }
   }
