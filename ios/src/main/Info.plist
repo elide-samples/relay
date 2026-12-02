@@ -3,6 +3,9 @@
 <!-- Merged over the Info.plist Elide generates from elide.pkl. -->
 <plist version="1.0">
 <dict>
+  <!-- Compose needs the full display refresh rate on ProMotion phones. -->
+  <key>CADisableMinimumFrameDurationOnPhone</key>
+  <true/>
   <!-- 127.0.0.1 works because the simulator uses the Mac's network. -->
   <key>RelayServer</key>
   <string>http://127.0.0.1:8787</string>

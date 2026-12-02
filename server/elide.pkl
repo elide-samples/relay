@@ -72,3 +72,11 @@ dependencies {
     }
   }
 }
+
+artifacts {
+  ["relay-server"] = new Jvm.Jar {}
+  ["relay"] = new Jvm.JvmApplication {
+    from { "relay-server" }
+    options { windowsStartScript = false }
+  }
+}

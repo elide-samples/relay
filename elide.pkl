@@ -4,7 +4,7 @@ import "pkl:platform"
 
 name = "relay"
 description = "A local communication line between your agents and your phone."
-version = "1.0.0"
+version = read("file:.version").text.trim()
 
 toolchain {
   ["elide"] = ">=1.6.4"

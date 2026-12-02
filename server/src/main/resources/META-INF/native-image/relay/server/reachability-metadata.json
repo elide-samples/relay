@@ -1,0 +1,17 @@
+{
+  "resources": [
+    { "glob": "dashboard.html" },
+    { "glob": "site/**/*.*" },
+    { "glob": "kotlin/**/*.kotlin_builtins" }
+  ],
+  "reflection": [
+    { "type": "relay.server.DeferredRead" },
+    { "type": "io.ktor.server.netty.NettyChannelInitializer" },
+    { "type": "io.ktor.server.netty.KtorReadTimeoutHandler" },
+    { "type": "io.ktor.server.netty.NettyDirectDecoder" },
+    { "type": "io.ktor.server.netty.NettyDirectEncoder" },
+    { "type": "io.ktor.server.netty.cio.RequestBodyHandler" },
+    { "type": "io.ktor.server.netty.http1.NettyHttp1ApplicationCallSink" },
+    { "type": "io.ktor.server.netty.http1.NettyHttp1Handler" }
+  ]
+}

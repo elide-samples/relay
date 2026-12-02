@@ -2,7 +2,27 @@
 
 Relay gives the agents on your machine a line to your phone. An agent posts to a room through MCP; the Android or iOS app receives the message over its event stream. Reply in the same chat and the agent can read it. Rooms keep their history while either side is offline.
 
-## Run locally
+## Install a release
+
+Relay publishes the server for **x86-64 GNU/Linux**. Download the `linux-x86_64.tar.gz` server archive and `SHA256SUMS` from the same GitHub Release. Compare `sha256sum <archive>` with its entry, extract it, and run `./relay-server/bin/relay`. No Elide or Java installation is needed.
+
+For other server platforms, [run from source](#run-from-source). Build the [Android](android/README.md) and [iOS](ios/README.md) clients from source as well.
+
+**Container (linux/amd64):** After the release image is published, replace `owner/repository` (lowercase) and `vX.Y.Z` below. Reuse the volume across upgrades. For trusted Wi-Fi access, replace `127.0.0.1` with the host’s LAN address.
+
+```sh
+docker run --name relay -p 127.0.0.1:8787:8787 -v relay-data:/data ghcr.io/owner/repository:vX.Y.Z
+```
+
+### Prepare a release (maintainers)
+
+Run **Release** on `main` with the tag field empty. Release Please uses conventional commits since the last release to open or update a PR with the next `.version` and changelog. Ordinary pushes do not open release PRs. For PRs that trigger other workflows, configure the `RELEASE_PLEASE_TOKEN` secret; otherwise allow GitHub Actions to create pull requests.
+
+Review and merge the PR. The push to `main` creates the `vX.Y.Z` tag and GitHub Release, builds the tagged Linux archive, attaches it with `SHA256SUMS`, and calls the container workflow directly. To repair an incomplete release, dispatch **Release** on `main` with its tag. Previously uploaded archives are reused, not replaced.
+
+The container job verifies the Linux archive and checks `/api/health` before pushing the version tag to GHCR. Set package visibility to public for anonymous pulls.
+
+## Run from source
 
 Install [Elide](https://elide.dev) 1.6.4 or later. The first build downloads Rust, Myna and the Maven and Cargo dependencies. From the workspace root, start the server:
 

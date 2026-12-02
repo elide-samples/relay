@@ -52,7 +52,8 @@ class RelayMcpTest(unittest.TestCase):
 
     @classmethod
     def start(cls):
-        cls.server = subprocess.Popen(["elide", "--no-env", "run", "server"], cwd=ROOT, start_new_session=True,
+        command = [os.environ["RELAY_TEST_BINARY"]] if "RELAY_TEST_BINARY" in os.environ else ["elide", "--no-env", "run", "server"]
+        cls.server = subprocess.Popen(command, cwd=ROOT, start_new_session=True,
                                       env=dict(os.environ, RELAY_HOST="127.0.0.1", RELAY_PORT=str(cls.port),
                                                RELAY_DATA=str(cls.data), RELAY_TRANSPORT="netty"))
         deadline = time.monotonic() + 120

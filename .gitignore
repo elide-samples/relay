@@ -5,3 +5,4 @@ workspace.json
 data/
 machine.key
 .machine-key-*.tmp
+/dist/

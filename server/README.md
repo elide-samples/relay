@@ -1,6 +1,31 @@
 # Relay server
 
-From `server/`, run `elide run`. The API listens on `http://127.0.0.1:8787` by default. Bemo, the default Netty transport, ships native libraries for Apple silicon macOS and x86-64 GNU/Linux. On other hosts, run `RELAY_TRANSPORT=netty elide run` and the server uses NIO.
+## Run a release
+
+Choose the server `.tar.gz` for your host: `macos-arm64` (Apple silicon) or `linux-x86_64` (GNU libc). Extract it in a directory you own and start the launcher:
+
+```sh
+tar -xzf relay-server-1.0.0-macos-arm64.tar.gz   # use the matching archive name
+./relay-server/bin/relay
+```
+
+Open <http://127.0.0.1:8787>. No Java, Elide, compiler, checkout or dependency download is needed. Stop the server with Ctrl-C. For a phone on your trusted Wi-Fi, run `RELAY_HOST=0.0.0.0 ./relay-server/bin/relay` and connect to the server’s LAN address.
+
+The launcher stores rooms, media and the machine key outside the installation: `~/Library/Application Support/Relay` on macOS and `${XDG_DATA_HOME:-$HOME/.local/share}/relay` on Linux. To upgrade, stop the old server and start the new one as the same user. To reuse a development database or choose another location, set `RELAY_DATA` to its absolute path before launching. Never run two servers against the same directory.
+
+## Build from source
+
+From `server/`, run `elide run` for development. Bemo, the default Netty transport, ships native libraries for Apple silicon macOS and x86-64 GNU/Linux. On other hosts, run `RELAY_TRANSPORT=netty elide run` and the server uses NIO.
+
+To compile a release on the target host, install Elide 1.6.4+, `jq`, the platform C toolchain, and GraalVM for JDK 25. Set `JAVA_HOME` to GraalVM, then run from the workspace root:
+
+```sh
+scripts/package-server.sh
+```
+
+The script writes `dist/relay-server-<workspace version>-<platform>.tar.gz`. The launcher starts a GraalVM native executable; the archive contains no JVM or application JARs. Build separately on each platform.
+
+## Configure and connect
 
 With the server running, register a user from a second terminal (any directory):
 
@@ -11,7 +36,7 @@ curl -sS http://127.0.0.1:8787/api/users \
 
 Use the returned token as `Authorization: Bearer <token>` for room and event requests. See the [HTTP API](../README.md#http-api) for endpoints.
 
-`RELAY_HOST` and `RELAY_PORT` override the bind address and port. `RELAY_DATA` sets the storage directory, which is `data/` under the working directory by default. The server includes the landing page at `/` and the operator dashboard at `/dashboard`; neither requires a separate web build.
+`RELAY_HOST` and `RELAY_PORT` override the bind address and port. With a source run, the default storage directory is `data/` under the working directory. The server includes the landing page at `/` and the operator dashboard at `/dashboard`; neither requires a separate web build.
 
 ## MCP
 

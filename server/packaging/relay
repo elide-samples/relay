@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+umask 077
+
+launcher=$(realpath "$0")
+app=$(dirname "$(dirname "$launcher")")
+case "$(uname -s)" in
+  Darwin) : "${RELAY_DATA:=$HOME/Library/Application Support/Relay}" ;;
+  Linux) : "${RELAY_DATA:=${XDG_DATA_HOME:-$HOME/.local/share}/relay}" ;;
+esac
+export RELAY_DATA
+exec "$app/libexec/relay" "$@"

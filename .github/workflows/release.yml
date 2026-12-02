@@ -1,0 +1,104 @@
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Repair an existing stable release; leave blank to prepare a release PR
+        required: false
+        type: string
+permissions: {}
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release-please:
+    if: github.ref == 'refs/heads/main' && !inputs.tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5
+        with:
+          token: ${{ github.event_name == 'workflow_dispatch' && secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          skip-github-pull-request: ${{ github.event_name != 'workflow_dispatch' }}
+  archive:
+    needs: release-please
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      (inputs.tag != '' || needs.release-please.outputs.tag != '')
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ env.TAG }}
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ inputs.tag || needs.release-please.outputs.tag }}
+    steps:
+      - name: Validate release tag
+        run: '[[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check tagged source and release assets
+        id: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          [[ $(cat .version) == "${TAG#v}" ]]
+          jq -e --arg v "${TAG#v}" '.["."] == $v' .release-please-manifest.json
+          archive="relay-server-${TAG#v}-linux-x86_64.tar.gz"
+          echo "ARCHIVE=$archive" >> "$GITHUB_ENV"
+          release=$(gh release view "$TAG" --json isDraft,isPrerelease,assets)
+          jq -e '(.isDraft or .isPrerelease) | not' <<< "$release"
+          for file in "$archive" SHA256SUMS; do
+            if jq -e --arg f "$file" 'any(.assets[]; .name == $f and .state == "uploaded")' <<< "$release" >/dev/null; then
+              gh release download "$TAG" -p "$file" -D dist
+            fi
+          done
+          if [[ -f dist/$archive ]]; then echo "existing=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: elide-dev/setup-elide@v4.2.0
+        if: steps.assets.outputs.existing != 'true'
+        with:
+          version: '1.6.4'
+          channel: release
+      - uses: graalvm/setup-graalvm@v1
+        if: steps.assets.outputs.existing != 'true'
+        with:
+          distribution: graalvm
+          java-version: '25'
+      - name: Package Linux x86-64 server
+        if: steps.assets.outputs.existing != 'true'
+        run: scripts/package-server.sh
+      - name: Attach missing archive and checksum list
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXISTING: ${{ steps.assets.outputs.existing }}
+        run: |
+          if [[ -f SHA256SUMS ]]; then
+            awk -v f="$ARCHIVE" '$2 == f' SHA256SUMS | sha256sum --check --strict -
+          fi
+          if [[ $EXISTING != true ]]; then gh release upload "$TAG" "$ARCHIVE"; fi
+          if [[ ! -f SHA256SUMS ]]; then
+            sha256sum "$ARCHIVE" > SHA256SUMS
+            gh release upload "$TAG" SHA256SUMS
+          fi
+  image:
+    needs: archive
+    if: ${{ !cancelled() && needs.archive.result == 'success' }}
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/container.yml
+    with:
+      tag: ${{ needs.archive.outputs.tag }}
