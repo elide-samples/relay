@@ -51,11 +51,7 @@ impl Scratch {
   }
 
   fn ask(&self, request: Value) -> Value {
-    match self.store().request(request.to_string().as_bytes(), NOW) {
-      Outcome::Json(bytes) => serde_json::from_slice(&bytes).unwrap(),
-      Outcome::Image(..) => panic!("expected JSON for {request}, got an image"),
-      Outcome::Error(status, reason) => panic!("status {status} for {request}: {reason}"),
-    }
+    ask(self.store(), request)
   }
 
   fn refused(&self, request: Value) -> i32 {
@@ -85,11 +81,125 @@ impl Scratch {
   }
 }
 
+fn ask(store: &Store, request: Value) -> Value {
+  match store.request(request.to_string().as_bytes(), NOW) {
+    Outcome::Json(bytes) => serde_json::from_slice(&bytes).unwrap(),
+    Outcome::Image(..) => panic!("expected JSON for {request}, got an image"),
+    Outcome::Error(status, reason) => panic!("status {status} for {request}: {reason}"),
+  }
+}
+
 impl Drop for Scratch {
   fn drop(&mut self) {
     self.store = None;
     let _ = std::fs::remove_dir_all(&self.dir);
   }
+}
+
+#[test]
+fn machine_room_persists_without_adopting_an_existing_room() {
+  let mut scratch = Scratch::new();
+  let (phone, _) = scratch.register("Ana");
+  let regular = scratch.ask(json!({ "op": "create", "token": phone, "name": "Machine Room" }));
+  let first = scratch.ask(json!({ "op": "machine_start" }));
+  let pin = first["reply"]["pin"].as_str().unwrap();
+  assert!(valid_pin(pin));
+  assert_ne!(regular["reply"]["room"]["pin"], pin);
+  assert_eq!(first, json!({ "reply": { "pin": pin, "name": "Machine Room" }, "notify": [], "event": null }));
+  assert_eq!(scratch.ask(json!({ "op": "machine_start" })), first);
+  scratch.ask(json!({ "op": "join", "token": phone, "pin": pin }));
+  scratch.reopen();
+  assert_eq!(scratch.ask(json!({ "op": "machine_start" })), first);
+  let rooms = scratch.ask(json!({ "op": "rooms", "token": phone }));
+  assert!(rooms["reply"]["rooms"].as_array().unwrap().iter().any(|r| r["pin"] == pin && r["owner"] == false));
+}
+
+#[test]
+fn machine_join_creates_distinct_members_and_notifies_without_credentials() {
+  let scratch = Scratch::new();
+  let join = json!({ "op": "machine_join", "name": "Coder" });
+  let first = scratch.ask(join.clone());
+  let pin = &first["reply"]["pin"];
+  let a = &first["reply"]["user"];
+  let token = &first["reply"]["token"];
+  let (phone, phone_id) = scratch.register("Ana");
+  scratch.ask(json!({ "op": "join", "token": phone, "pin": pin }));
+  let second = scratch.ask(join);
+  let b = &second["reply"]["user"];
+  assert_eq!(second["reply"]["pin"], *pin);
+  assert_eq!(a["name"], b["name"]);
+  assert_ne!(a["id"], b["id"]);
+  assert_ne!(*token, second["reply"]["token"]);
+  assert_eq!(second["notify"], json!([a["id"], phone_id]));
+  assert_eq!(second["event"], json!({
+    "type": "joined", "pin": pin, "members": 3,
+    "user": { "id": b["id"], "name": "Coder", "portrait": "gem" }
+  }));
+  assert_eq!(scratch.refused(json!({ "op": "delete", "token": token, "pin": pin })), Status::FORBIDDEN.0);
+  let left = scratch.ask(json!({ "op": "leave", "token": token, "pin": pin }));
+  assert_eq!(left["notify"], json!([phone_id, b["id"]]));
+  assert_eq!(scratch.refused(json!({ "op": "whoami", "token": token })), Status::UNAUTHORIZED.0);
+  assert_eq!(left["event"], json!({ "type": "left", "pin": pin, "members": 2, "user": a }));
+  let post = scratch.ask(json!({ "op": "post", "token": second["reply"]["token"], "pin": pin, "text": "hello" }));
+  assert_eq!(post["notify"], json!([phone_id]));
+  assert_eq!(post["event"]["message"]["userId"], b["id"]);
+}
+
+#[test]
+fn machine_start_reaps_stale_sessions_but_keeps_phones_and_message_authors() {
+  let mut scratch = Scratch::new();
+  let machine = scratch.ask(json!({ "op": "machine_start" }));
+  let pin = &machine["reply"]["pin"];
+  let (phone, _) = scratch.register("Ana");
+  scratch.ask(json!({ "op": "join", "token": phone, "pin": pin }));
+  let author = scratch.ask(json!({ "op": "machine_join", "name": "Author" }));
+  let unused = scratch.ask(json!({ "op": "machine_join", "name": "Unused" }));
+  let token = &author["reply"]["token"];
+  scratch.ask(json!({ "op": "post", "token": token, "pin": pin, "text": "durable" }));
+
+  scratch.reopen();
+  assert_eq!(scratch.ask(json!({ "op": "machine_start" })), machine);
+  let rooms = scratch.ask(json!({ "op": "rooms", "token": phone }));
+  assert_eq!(rooms["reply"]["rooms"][0]["members"], 1);
+  let history = scratch.ask(json!({ "op": "messages", "token": phone, "pin": pin }));
+  let message = &history["reply"]["messages"][0];
+  assert_eq!(message["text"], "durable");
+  assert_eq!(message["userId"], author["reply"]["user"]["id"]);
+  assert_eq!(message["userName"], "Author");
+  assert_eq!(scratch.refused(json!({ "op": "post", "token": token, "pin": pin, "text": "stale" })), Status::NOT_FOUND.0);
+  assert_eq!(scratch.refused(json!({ "op": "whoami", "token": unused["reply"]["token"] })), Status::UNAUTHORIZED.0);
+}
+
+#[test]
+fn concurrent_machine_joins_from_separate_connections_share_one_room() {
+  use std::{sync::Barrier, thread};
+
+  let scratch = Scratch::new();
+  let stores = (0..4).map(|_| Store::open(&scratch.dir).unwrap()).collect::<Vec<_>>();
+  let barrier = Barrier::new(stores.len());
+  let replies = thread::scope(|scope| {
+    let barrier = &barrier;
+    let workers = stores.iter().map(|store| scope.spawn(move || {
+      barrier.wait();
+      ask(store, json!({ "op": "machine_join", "name": "Bot" }))
+    })).collect::<Vec<_>>();
+    workers.into_iter().map(|worker| worker.join().unwrap()).collect::<Vec<_>>()
+  });
+
+  let pin = &replies[0]["reply"]["pin"];
+  for joined in &replies {
+    assert_eq!(&joined["reply"]["pin"], pin);
+    let rooms = scratch.ask(json!({ "op": "rooms", "token": joined["reply"]["token"] }));
+    assert_eq!(rooms["reply"]["rooms"][0]["members"], stores.len());
+  }
+  assert_eq!(scratch.ask(json!({ "op": "stats" }))["reply"]["rooms"], 1);
+}
+
+#[test]
+fn failed_first_machine_join_does_not_leave_a_room_behind() {
+  let scratch = Scratch::new();
+  assert_eq!(scratch.refused(json!({ "op": "machine_join", "name": "" })), Status::INVALID.0);
+  assert_eq!(scratch.ask(json!({ "op": "stats" }))["reply"]["rooms"], 0);
 }
 
 #[test]

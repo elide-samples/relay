@@ -172,11 +172,11 @@ private fun sending(failed: Boolean, text: String = "", photo: Boolean = false):
   if (photo) Outgoing.Photo(1, weekendPin, NOON + 11 * MINUTE, ByteArray(1), sample, failed)
   else Outgoing.Text(1, weekendPin, NOON + 11 * MINUTE, text, failed)
 
-@Preview(widthDp = 390, heightDp = 844) @Composable private fun WelcomePreview() = Frame { WelcomeScreen(false, null, {}, { _, _ -> }) }
+@Preview(widthDp = 390, heightDp = 844) @Composable private fun WelcomePreview() = Frame { WelcomeScreen(false, null, {}, "http://10.0.2.2:8787", { _, _, _ -> }) }
 
 @Preview(widthDp = 390, heightDp = 844)
 @Composable
-private fun WelcomeServerErrorPreview() = Frame { WelcomeScreen(false, "Can't reach the server.", {}, { _, _ -> }, initialName = "Sam") }
+private fun WelcomeServerErrorPreview() = Frame { WelcomeScreen(false, "Can't reach the server.", {}, "http://10.0.2.2:8787", { _, _, _ -> }, initialName = "Sam") }
 
 @Preview(widthDp = 390, heightDp = 844) @Composable private fun RoomsPreview() = Frame { Rooms() }
 
@@ -270,7 +270,7 @@ private fun RoomMenuNotLeftPreview() = Frame {
 
 @Preview(widthDp = 390, heightDp = 844)
 @Composable
-private fun DarkWelcomePreview() = Frame(dark = true) { WelcomeScreen(false, null, {}, { _, _ -> }) }
+private fun DarkWelcomePreview() = Frame(dark = true) { WelcomeScreen(false, null, {}, "http://10.0.2.2:8787", { _, _, _ -> }) }
 
 @Preview(widthDp = 390, heightDp = 844) @Composable private fun DarkRoomsPreview() = Frame(dark = true) { Rooms() }
 

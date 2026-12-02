@@ -85,7 +85,7 @@ private fun Screen(store: RelayStore, screen: Screen, now: Long) {
   val me = store.identity?.user ?: User(UserId(0), "")
 
   when (screen) {
-    Screen.Welcome -> WelcomeScreen(store.busy, store.error, store::clearError, store::register)
+    Screen.Welcome -> WelcomeScreen(store.busy, store.error, store::clearError, store.server, store::register)
     Screen.Home ->
       HomeScreen(
         store.rooms,

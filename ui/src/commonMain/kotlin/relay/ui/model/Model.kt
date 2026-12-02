@@ -79,7 +79,7 @@ data class Room(
     get() = "PIN $pin · ${if (members == 1) "1 person" else "$members people"}"
 }
 
-@Serializable data class Identity(val token: String, val user: User)
+@Serializable data class Identity(val token: String, val user: User, val server: String? = null)
 
 /** The JSON `type` field picks the subclass. */
 @Serializable

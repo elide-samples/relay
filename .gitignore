@@ -3,3 +3,5 @@
 workspace.json
 .idea/
 data/
+machine.key
+.machine-key-*.tmp

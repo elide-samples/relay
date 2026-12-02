@@ -5,7 +5,8 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
-import io.ktor.server.http.content.staticFiles
+import io.ktor.server.http.content.staticResources
+import io.ktor.server.response.respondResource
 import io.ktor.server.request.header
 import io.ktor.server.request.receive
 import io.ktor.server.request.receiveText
@@ -19,7 +20,7 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import io.ktor.utils.io.writeStringUtf8
-import java.nio.file.Path
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -28,6 +29,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -53,8 +55,18 @@ private class Envelope(val reply: JsonElement, val event: JsonElement? = null, v
 
 @Serializable private class StoreStats(val rooms: JsonElement, val messages: JsonElement, val mediaBytes: JsonElement)
 
-fun Application.relay(engine: RelayEngine, hub: Hub, webRoot: Path?) {
+internal fun Application.relay(engine: RelayEngine, hub: Hub, machineKey: String, machineRoom: JsonObject) {
+  val mcpRequests = AtomicLong()
   routing {
+    relayMcp(engine, hub, mcpRequests, machineKey)
+    get("/api/machine-room") {
+      call.response.header(HttpHeaders.CacheControl, "no-store")
+      if (call.hasMachineKey(machineKey)) call.respondText(machineRoom.toString(), ContentType.Application.Json)
+      else {
+        call.response.header(HttpHeaders.WWWAuthenticate, "Bearer realm=\"Relay\"")
+        call.error(HttpStatusCode.Unauthorized, "A valid machine key is required")
+      }
+    }
     with(Api(engine, hub)) {
       post("/api/users") { call.jsonCommand("register", "name", "portrait") }
       post("/api/profile") { call.jsonCommand("profile", "name", "portrait") }
@@ -90,27 +102,24 @@ fun Application.relay(engine: RelayEngine, hub: Hub, webRoot: Path?) {
         val store = call.query<StoreStats>("stats") ?: return@get
         val body = buildJsonObject {
           put("online", hub.online)
+          put("mcpRequests", mcpRequests.get())
           put("rooms", store.rooms)
           put("messages", store.messages)
           put("mediaBytes", store.mediaBytes)
         }
 
-        call.response.header(HttpHeaders.AccessControlAllowOrigin, "*")
         call.response.header(HttpHeaders.CacheControl, "no-cache")
         call.respondText(body.toString(), ContentType.Application.Json)
       }
     }
     get("/api/health") { call.respondText("""{"status":"ok"}""", ContentType.Application.Json) }
 
-    if (webRoot != null) {
-      staticFiles("/", webRoot.toFile(), index = "index.html")
-    } else {
-      get("/") {
-        call.respondText(
-          "Relay API is running. Run `elide build` at the workspace root to serve the landing page here.",
-          ContentType.Text.Plain,
-        )
-      }
+    staticResources("/", "site")
+    get("/dashboard") {
+      call.response.header(HttpHeaders.CacheControl, "no-store")
+      call.response.header("Referrer-Policy", "no-referrer")
+      call.response.header("X-Frame-Options", "DENY")
+      call.respondResource("dashboard.html")
     }
   }
 }
@@ -147,7 +156,7 @@ private class Api(private val engine: RelayEngine, private val hub: Hub) {
   /** Runs [op] and decodes its reply, or responds with the engine's error and returns null. */
   suspend inline fun <reified T> ApplicationCall.query(op: String): T? =
     when (val reply = ask(op) {}) {
-      is Reply.Json -> json.decodeFromJsonElement<T>(notify(reply))
+      is Reply.Json -> json.decodeFromJsonElement<T>(publish(reply, hub))
       is Reply.Failure -> {
         engineError(reply)
         null
@@ -158,7 +167,7 @@ private class Api(private val engine: RelayEngine, private val hub: Hub) {
   suspend fun ApplicationCall.deliver(reply: Reply) {
     when (reply) {
       is Reply.Failure -> engineError(reply)
-      is Reply.Json -> respondText(notify(reply).toString(), ContentType.Application.Json)
+      is Reply.Json -> respondText(publish(reply, hub).toString(), ContentType.Application.Json)
       is Reply.Image -> {
         response.header(HttpHeaders.CacheControl, "private, max-age=31536000, immutable")
         respondBytes(reply.bytes, ContentType.parse(reply.mime))
@@ -205,15 +214,14 @@ private class Api(private val engine: RelayEngine, private val hub: Hub) {
 
     return withContext(Dispatchers.IO) { engine.request(request) }
   }
+}
 
-  /** Sends the envelope's event, if it has one, and returns the part meant for the caller. */
-  fun notify(reply: Reply.Json): JsonElement {
-    val envelope = json.decodeFromString<Envelope>(reply.bytes.decodeToString())
-    val event = envelope.event
-    if (event != null && event != JsonNull) hub.send(envelope.notify, event.toString())
-
-    return envelope.reply
-  }
+/** Publish exactly the engine's committed event, whether the sender used REST or MCP. */
+internal fun publish(reply: Reply.Json, hub: Hub): JsonElement {
+  val envelope = json.decodeFromString<Envelope>(reply.bytes.decodeToString())
+  val event = envelope.event
+  if (event != null && event != JsonNull) hub.send(envelope.notify, event.toString())
+  return envelope.reply
 }
 
 private val ApplicationCall.pin: String

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/bundle.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+  <title>Operator console · Relay</title>
+  <style>
+    * { box-sizing:border-box; }
+    [data-theme="dark"] { color-scheme:dark; }
+    .row, .spread, .badge, .field-row { display:flex; align-items:center; gap:10px; }
+    .row, .spread { flex-wrap:wrap; }
+    .spread { justify-content:space-between; }
+    .badge { width:fit-content; padding:5px 12px; border-radius:100px; background:var(--color-surface); color:var(--color-text); font-size:13px; font-weight:600; box-shadow:var(--volume-soft); }
+    .badge::before { content:''; width:8px; height:8px; border-radius:100%; background:var(--color-neutral-500); }
+    .badge[data-state="online"]::before { background:var(--color-accent); }
+    .badge[data-state="offline"]::before { background:var(--color-accent-2); }
+    .overview { display:grid; grid-template-columns:1.1fr 1fr; align-items:center; gap:clamp(24px,5vw,72px); padding-block:clamp(24px,5vw,64px); }
+    h1,h2,h3,p { margin:0; }
+    h1 { margin-block:10px 16px; font-size:clamp(44px,6.5vw,78px); letter-spacing:-.045em; line-height:1; }
+    h1 span { color:var(--color-accent-2-700); }
+    .session-stage { padding:clamp(18px,3vw,36px); }
+    .session-stage .room { max-width:none; gap:12px; }
+    .roster { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; margin:0; max-height:15rem; overflow:auto; }
+    .roster:empty { display:none; }
+    .roster li { max-width:100%; border-radius:14px; padding:6px 12px; background:var(--color-accent-200); color:var(--color-accent-800); font-weight:600; overflow-wrap:anywhere; }
+    .section-head { margin-bottom:14px; }
+    .metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin:0; overflow:hidden; }
+    .metrics,.panel { border-radius:var(--radius-lg); background:var(--color-surface); box-shadow:var(--volume-raised); }
+    .metric { padding:18px; border-inline-end:1px solid var(--color-divider); }
+    .metric:last-child { border:0; }
+    dt,.label,label { font-size:13px; font-weight:600; }
+    dd { margin:4px 0 0; font:600 clamp(23px,3vw,32px)/1.2 var(--font-heading); overflow-wrap:anywhere; }
+    .note,.network p,details p,.sub { color:var(--color-neutral-700); }
+    .note { margin-top:8px; font-size:13px; }
+    .columns,.network { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-block:28px; }
+    .panel { min-width:0; padding:clamp(20px,3vw,32px); }
+    .panel h2 { margin:6px 0; }
+    .sub { margin-bottom:18px; }
+    .field-row { align-items:stretch; gap:6px; }
+    input { min-width:0; flex:1; border:1px solid var(--color-divider); border-radius:var(--radius-md); padding:10px 14px; color:var(--color-text); background:var(--color-field); box-shadow:var(--volume-inset); font:inherit; }
+    button:not(.btn,.icon-btn) { border:0; border-radius:999px; padding:10px 16px; background:var(--color-bg); color:var(--color-text); box-shadow:var(--volume-raised); font:600 15px/1.3 var(--font-heading); cursor:pointer; }
+    button:not(.btn,.icon-btn):hover { background:var(--color-neutral-300); }
+    button:active { box-shadow:var(--volume-pressed); }
+    button:disabled { cursor:default; opacity:.55; }
+    details { padding-top:14px; border-top:1px solid var(--color-divider); }
+    summary { color:var(--color-accent-700); font-weight:600; cursor:pointer; }
+    .group { margin-top:16px; }
+    label,.label { display:block; margin-bottom:5px; }
+    .mono,code { font:14px/1.5 ui-monospace,monospace; overflow-wrap:anywhere; }
+    .pin-box,.feedback:not(:empty) { margin-top:14px; padding:12px 16px; background:var(--color-accent-200); border-radius:var(--radius-md); }
+    #pin { font:600 38px/1.15 var(--font-heading); letter-spacing:.14em; }
+    .feedback.error:not(:empty) { color:var(--color-accent-2-800); background:var(--color-accent-2-100); }
+    .network { gap:32px; padding:8px 0 24px; }
+    .network p,details p { margin-top:6px; font-size:14px; }
+    #copy-status:not(:empty) { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); padding:10px 16px; background:var(--color-text); color:var(--color-bg); border-radius:99px; box-shadow:var(--shadow-md); max-width:calc(100% - 32px); z-index:1; }
+    @media(max-width:760px) {
+      .overview,.columns,.network { grid-template-columns:1fr; }
+      .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .metric:not(:last-child) { border-bottom:1px solid var(--color-divider); }
+      .metric:nth-child(even) { border-inline-end:0; }
+      .metric:last-child { grid-column:1/-1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap site-header">
+    <a class="brand" aria-label="Relay home" href="/"><span class="app-icon" aria-hidden="true"><i></i><i></i></span><span>Relay</span></a>
+    <nav class="site-nav" aria-label="Main"><a href="/">Home</a>
+    <button type="button" class="icon-btn icon-btn-surface" id="theme-toggle" aria-label="Dark mode" aria-pressed="false" hidden><svg class="icon-sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="icon-moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="overview" aria-labelledby="heading">
+      <div><p class="eyebrow">Local operator console</p><h1 id="heading">Machine <span>room</span></h1><p class="hero-sub">One conversation for your phone and every agent on this server.</p></div>
+      <section class="stage session-stage" aria-labelledby="roster-heading"><div class="room">
+        <div class="spread room-head"><h2 class="header-title" id="roster-heading">Agent sessions</h2><span class="badge" id="health" role="status">Checking server</span></div>
+        <p id="roster-status" role="status">Checking active MCP sessions…</p><ul class="roster" id="roster" aria-labelledby="roster-heading"></ul>
+      </div></section>
+    </section>
+    <noscript><p>Find the phone PIN and machine key path in the server terminal. Enable JavaScript for live stats.</p></noscript>
+    <section aria-labelledby="activity"><div class="spread section-head"><h2 id="activity">Server activity</h2><div class="row"><span class="note" id="updated"></span><button id="refresh-stats" type="button">Refresh stats</button></div></div>
+      <dl class="metrics"><div class="metric"><dt>Users online</dt><dd id="online">—</dd></div><div class="metric"><dt>MCP requests</dt><dd id="mcpRequests">—</dd></div><div class="metric"><dt>Rooms</dt><dd id="rooms">—</dd></div><div class="metric"><dt>Messages sent</dt><dd id="messages">—</dd></div><div class="metric"><dt>Media uploaded</dt><dd id="media">—</dd></div></dl>
+      <p class="note" id="stats-note">Online counts users with an open event stream. MCP requests counts authenticated agent requests since server startup, not connected agents.</p>
+    </section>
+    <div class="columns">
+      <section class="panel" aria-labelledby="phone-title"><p class="eyebrow">01 / Your phone</p><h2 id="phone-title">Join once</h2>
+        <p class="sub">In the app, enter the server’s LAN address, then join with the four-digit PIN printed in the server terminal. The room and PIN survive a restart.</p>
+        <details id="lookup"><summary>Look up the phone PIN</summary><p>Use the key in the <code>machine.key</code> file shown at startup. It is not stored by this page.</p>
+          <form class="group" id="room-form" autocomplete="off"><label for="key">Machine key</label><div class="field-row"><input id="key" type="password" autocomplete="off" spellcheck="false" required><button type="submit">Show PIN</button></div></form>
+          <div class="pin-box" id="room" hidden><span class="label" id="room-title"></span><div class="spread"><strong id="pin"></strong><button id="hide-pin" type="button">Hide PIN</button></div></div>
+          <div class="feedback" role="status" id="room-status"></div>
+        </details>
+      </section>
+      <section class="panel" aria-labelledby="connect"><p class="eyebrow">02 / Your agents</p><h2 id="connect">Configure the client once</h2>
+        <div class="group"><button type="button" id="copy-prompt">Copy setup prompt</button></div>
+        <p class="note">Paste it into your agent to connect this client, set up blocked and finished updates for future sessions, and get the phone’s room code. The prompt contains the server address, not your machine key.</p>
+        <h3 class="group">Or configure manually</h3>
+        <p class="sub">Add Relay in your MCP client’s user settings. Each new session joins this room automatically. Agents start with the client name and can choose a display name with <code>relay_set_name</code>.</p>
+        <label for="endpoint">Streamable HTTP endpoint</label><div class="field-row"><input class="mono" id="endpoint" readonly><button type="button" id="copy-url" aria-label="Copy MCP endpoint">Copy</button></div>
+        <p class="note">Use <code>Authorization: Bearer &lt;machine key&gt;</code>. Save it in the client’s private configuration, not in a prompt or shared file.</p>
+        <div class="group"><button type="button" id="copy-omp">Copy omp config</button></div>
+        <p class="note">Merge the entry into your user-level <code>~/.omp/agent/mcp.json</code> (or your named profile’s config). Start omp with <code>RELAY_MACHINE_KEY</code> supplied by your secret store, then run <code>/mcp test relay</code>. No checkout or bridge required.</p>
+      </section>
+    </div>
+    <section class="network" aria-label="Network and access guidance"><div><h3>On the same LAN</h3><p id="lan"></p></div><div><h3>Who can join?</h3><p>The machine key admits new agents to this one room; the PIN admits phone users. Neither is a public invite. Use a trusted network. For a remote server, use private access and TLS.</p></div></section>
+  </main>
+  <footer class="site-footer"><div class="wrap">Relay · Local operator console<a href="/">Back to Relay home</a></div></footer><div id="copy-status" role="status"></div>
+  <script>
+    'use strict';
+    const el = id => document.getElementById(id);
+    const endpoint = new URL('/mcp', location.origin).href;
+    el('endpoint').value = endpoint;
+    const loopback = /^(?:localhost\.?|127\.[\d.]+|\[::1\])$/i.test(location.hostname);
+    el('lan').textContent = (loopback ? 'This address is loopback: it works only on the server machine. ' : '') + 'For a phone or agent on another device, bind Relay to its LAN interface and use the server’s LAN address and port, not localhost. Open this page at that address to copy a reachable endpoint.';
+
+    const lookup = el('lookup'), form = el('room-form'), room = el('room'), status = el('room-status');
+    if (!window.isSecureContext) {
+      lookup.hidden = true; // Don't ask the operator to send the machine key over plaintext LAN HTTP.
+    }
+    const conceal = () => { el('key').value = ''; el('pin').textContent = ''; room.hidden = true; form.hidden = false; status.textContent = ''; };
+    el('hide-pin').onclick = conceal;
+    lookup.ontoggle = () => { if (!lookup.open) conceal(); };
+    window.addEventListener('pagehide', conceal);
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const key = el('key').value.trim();
+      el('key').value = ''; form.hidden = true;
+      try {
+        const response = await fetch('/api/machine-room', { headers:{ Authorization:'Bearer ' + key }, cache:'no-store', credentials:'omit', redirect:'error', signal:AbortSignal.timeout(10000) });
+        if (!response.ok) throw new Error(response.status === 401 ? 'Machine key not recognized.' : 'Room lookup failed.');
+        const info = await response.json();
+        if (!lookup.open) return;
+        el('room-title').textContent = info.name; el('pin').textContent = info.pin; room.hidden = false; status.textContent = '';
+      } catch (error) {
+        form.hidden = false; status.textContent = error.message; status.classList.add('error');
+      }
+    };
+
+    let checking = false, lastUpdate = '';
+    const statsNote = el('stats-note').textContent;
+    const counts = new Intl.NumberFormat();
+    function bytes(value) {
+      const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
+      let i = 0;
+      while (value >= 1024 && i < units.length - 1) { value /= 1024; i++; }
+      return `${Number(value.toFixed(1))} ${units[i]}`;
+    }
+    function health(online) {
+      const badge = el('health'), state = online ? 'online' : 'offline';
+      if (badge.dataset.state !== state) { badge.dataset.state = state; badge.textContent = online ? 'Server online' : 'Server unavailable'; }
+    }
+    async function refreshRoster() {
+      const roster = el('roster'), status = el('roster-status');
+      try {
+        const response = await fetch('/api/agents', {cache:'no-store', signal:AbortSignal.timeout(10000)});
+        if (!response.ok) throw new Error();
+        const {agents} = await response.json();
+        if (roster.children.length !== agents.length || agents.some(({name}, i) => roster.children[i].textContent !== name)) {
+          roster.replaceChildren(...agents.map(({name}) => {
+            const item = document.createElement('li');
+            item.dir = 'auto'; item.textContent = name;
+            return item;
+          }));
+        }
+        const summary = agents.length ? `${counts.format(agents.length)} active MCP session${agents.length === 1 ? '' : 's'}` : 'No active MCP sessions.';
+        if (status.textContent !== summary) status.textContent = summary;
+      } catch {
+        roster.replaceChildren(); status.textContent = 'Session list unavailable.';
+      }
+    }
+    async function refreshStats() {
+      try {
+        const response = await fetch('/api/stats', {cache:'no-store', signal:AbortSignal.timeout(10000)});
+        if (!response.ok) throw new Error();
+        const stats = await response.json();
+        for (const field of ['online','mcpRequests','rooms','messages']) el(field).textContent = counts.format(stats[field]);
+        el('media').textContent = bytes(stats.mediaBytes);
+        lastUpdate = new Date().toLocaleTimeString();
+        el('updated').textContent = 'Updated ' + lastUpdate;
+        el('stats-note').textContent = statsNote; health(true);
+      } catch {
+        health(false);
+        el('stats-note').textContent = lastUpdate ? `Stats unavailable. Showing the last update from ${lastUpdate}.` : 'Stats unavailable. Check the server address and connection, then refresh.';
+      }
+    }
+    async function refresh() {
+      if (checking) return;
+      checking = true; el('refresh-stats').disabled = true;
+      try { await Promise.all([refreshStats(), refreshRoster()]); }
+      finally { checking = false; el('refresh-stats').disabled = false; }
+    }
+    el('refresh-stats').onclick = refresh;
+    refresh();
+    setInterval(() => { if (!document.hidden) refresh(); }, 10000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+
+    let toastTimer;
+    function toast(message) { clearTimeout(toastTimer); el('copy-status').textContent = message; toastTimer = setTimeout(() => { el('copy-status').textContent = ''; }, 4500); }
+    async function copy(value, label) {
+      try {
+        if (!navigator.clipboard) throw new Error();
+        await navigator.clipboard.writeText(value);
+      } catch {
+        // Clipboard API needs a secure context; a plain HTTP LAN dashboard still needs a copy path.
+        const area = document.createElement('textarea'), previous = document.activeElement;
+        area.value = value; area.style.cssText = 'position:fixed;top:0;left:-9999px'; document.body.append(area); area.select();
+        let copied = false;
+        try { copied = document.execCommand('copy'); } catch { /* The client may deny clipboard access. */ }
+        area.remove(); previous?.focus();
+        if (!copied) {
+          window.prompt(`Clipboard unavailable. Copy ${label.toLowerCase()} manually:`, value);
+          return;
+        }
+      }
+      toast(label + ' copied.');
+    }
+    el('copy-url').onclick = () => copy(endpoint, 'Endpoint');
+    const ompConfig = JSON.stringify({mcpServers:{relay:{type:'http', url:endpoint, headers:{Authorization:'Bearer ${RELAY_MACHINE_KEY}'}}}}, null, 2);
+    el('copy-omp').onclick = () => copy(ompConfig, 'omp config');
+    el('copy-prompt').onclick = () => copy(`Set up Relay for this agent client and give me the room code for my phone. Make the configuration changes, not just a list of instructions.
+
+1. My Relay server is ${location.origin}. Use its Streamable HTTP MCP endpoint ${endpoint}. If this address is loopback, it only works on the server machine. Before using credentials, confirm the address points to my intended server; use loopback locally or HTTPS remotely, and do not follow redirects with the key.
+2. Use RELAY_MACHINE_KEY from the client launcher’s environment or private secret store. If it is unset and Relay runs locally, use the machine.key path from the Relay startup banner. Configure the launcher to supply the key on future starts using a private secret reference. If you cannot access it, ask me for the file path or to provision the secret privately, never for the key in chat. Do not echo the key, put it in shared files, or replace it with a new one.
+3. For omp, merge this relay entry into the active profile’s agent/mcp.json (default ~/.omp/agent/mcp.json). Preserve other entries and keep the environment reference literal:
+${ompConfig}
+For another client, use its native user-level HTTP MCP configuration and supported secret reference. Do not clone a repository or install a bridge.
+Save this standing instruction once in the active client's user-level agent instructions, not in a project or just this conversation. Preserve existing instructions and skip equivalent rules already present. Tell me where you saved it, or say if the client cannot persist it:
+“While working on a task, use relay_send_message to tell me when you are blocked or finished. Before resuming a blocked task, use relay_read_messages to check for replies. Do not mirror routine progress or send secrets, including the machine key or phone PIN.”
+4. Reload the MCP connection and verify Relay tools are available. In omp use /mcp reload and /mcp test relay; if a launcher environment change requires a restart, tell me exactly what remains rather than claiming it is connected.
+5. Using the same bearer credential, GET ${new URL('/api/machine-room', location.origin).href} privately and give me the returned pin as the room code (preserve leading zeros). Do not send it to the room. Tell me which server address to enter in the phone app; a physical phone needs a reachable LAN address, not localhost. If lookup fails, report the error without the credential; never guess the code.`, 'Setup prompt');
+  </script>
+</body>
+</html>

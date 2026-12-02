@@ -19,6 +19,12 @@ CREATE TABLE IF NOT EXISTS rooms (
   picture TEXT NOT NULL DEFAULT 'leaf'
 );
 
+-- Only this row identifies the machine room. A user-created room can have the same name.
+CREATE TABLE IF NOT EXISTS machine_room (
+  singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+  pin TEXT NOT NULL REFERENCES rooms(pin)
+);
+
 CREATE TABLE IF NOT EXISTS members (
   pin TEXT NOT NULL REFERENCES rooms(pin) ON DELETE CASCADE,
   user_id INTEGER NOT NULL REFERENCES users(id),
@@ -36,6 +42,25 @@ CREATE TABLE IF NOT EXISTS messages (
   media_id TEXT,
   PRIMARY KEY (pin, seq)
 );
+
+-- Only native machine_join enrolls a member for session cleanup. Ordinary PIN joins stay durable.
+CREATE TABLE IF NOT EXISTS machine_agents (
+  pin TEXT NOT NULL,
+  user_id INTEGER PRIMARY KEY,
+  FOREIGN KEY (pin, user_id) REFERENCES members(pin, user_id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS messages_by_user ON messages(user_id);
+CREATE INDEX IF NOT EXISTS memberships_by_user ON members(user_id);
+CREATE INDEX IF NOT EXISTS rooms_by_owner ON rooms(owner_id);
+
+-- A departed machine agent with no history or other rooms needs no permanent account.
+CREATE TRIGGER IF NOT EXISTS retire_machine_agent AFTER DELETE ON machine_agents BEGIN
+  DELETE FROM users WHERE id = OLD.user_id
+    AND NOT EXISTS (SELECT 1 FROM messages WHERE user_id = OLD.user_id)
+    AND NOT EXISTS (SELECT 1 FROM members WHERE user_id = OLD.user_id)
+    AND NOT EXISTS (SELECT 1 FROM rooms WHERE owner_id = OLD.user_id);
+END;
 
 CREATE TABLE IF NOT EXISTS media (
   id TEXT PRIMARY KEY,

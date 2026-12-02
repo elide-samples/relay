@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.collectIndexed
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.encodeToJsonElement
@@ -51,10 +52,12 @@ private const val NO_SERVER = "Can't reach the server."
 private const val IMAGE_CACHE = 48
 private val TOAST = 3.5.seconds
 private val BACKOFF = listOf(1.seconds, 2.seconds, 4.seconds, 8.seconds, 15.seconds)
+private val serverAddress = Regex("""https?://(?:[a-zA-Z0-9.-]+|\[[0-9a-fA-F:]+\])(?::([0-9]{1,5}))?""")
 
 /** Must only be used from the main thread. Network, storage and notifications go through [host]. */
 class RelayStore(private val host: Host, serverUrl: String) {
-  private val server = serverUrl.trimEnd('/')
+  var server = serverUrl.trimEnd('/')
+    private set
   private val scope = MainScope()
 
   var identity by mutableStateOf<Identity?>(null)
@@ -128,6 +131,7 @@ class RelayStore(private val host: Host, serverUrl: String) {
       return
     }
 
+    saved.server?.let { server = it }
     identity = saved
     stack = listOf(Screen.Home)
 
@@ -153,15 +157,26 @@ class RelayStore(private val host: Host, serverUrl: String) {
     }
   }
 
-  fun register(name: String, portrait: Kind) = exclusively {
-    val response =
-      call("POST", "/api/users", body {
-        put("name", name.trim())
-        put("portrait", portrait)
-      })
+  fun register(name: String, portrait: Kind, address: String) = exclusively {
+    val origin = address.trim().trimEnd('/')
+    val match = serverAddress.matchEntire(origin)
+    if (match == null || match.groups[1]?.value?.toInt()?.let { it !in 1..65535 } == true) {
+      return@exclusively fail(Screen.Welcome, "Enter a server address like http://192.168.1.10:8787.")
+    }
+    val request = Request("POST", "$origin/api/users", contentType = "application/json", body = body {
+      put("name", name.trim())
+      put("portrait", portrait)
+    })
+    val response = host.send(request)
     if (!response.ok) return@exclusively fail(Screen.Welcome)
+    val registered = try {
+      response.decode<Identity>()
+    } catch (_: SerializationException) {
+      return@exclusively fail(Screen.Welcome, "That address didn't return a Relay account.")
+    }
 
-    keep(response.decode<Identity>())
+    server = origin
+    keep(registered.copy(server = origin))
     // Nothing to load for a brand new user.
     roomsState = RoomsState.Loaded
     stack = listOf(Screen.Home)

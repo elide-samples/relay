@@ -3,7 +3,7 @@ amends "elide:project.pkl"
 import "pkl:platform"
 
 name = "relay"
-description = "Group chat with four-digit room codes."
+description = "A local communication line between your agents and your phone."
 version = "1.0.0"
 
 toolchain {

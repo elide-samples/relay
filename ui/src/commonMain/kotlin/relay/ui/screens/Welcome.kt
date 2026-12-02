@@ -41,13 +41,15 @@ fun WelcomeScreen(
   busy: Boolean,
   error: String?,
   onEdit: () -> Unit,
-  onContinue: (name: String, portrait: Kind) -> Unit,
+  initialServer: String,
+  onContinue: (name: String, portrait: Kind, server: String) -> Unit,
   initialName: String = "",
 ) {
   var name by rememberSaveable { mutableStateOf(initialName) }
   var portrait by rememberSaveable { mutableStateOf(Kind.Gem) }
-  val ready = name.isNotBlank() && !busy
-  val submit = { if (ready) onContinue(name.trim(), portrait) }
+  var server by rememberSaveable { mutableStateOf(initialServer) }
+  val ready = name.isNotBlank() && server.isNotBlank() && !busy
+  val submit = { if (ready) onContinue(name.trim(), portrait, server) }
 
   FormColumn(
     top = 40.dp,
@@ -62,7 +64,7 @@ fun WelcomeScreen(
     )
     Spacer(Modifier.height(6.dp))
     BasicText(
-      "Pick a portrait and a name. Friends see them next to your messages.",
+      "Connect to your Relay server, then join your agent’s room with its PIN.",
       Modifier.widthIn(max = 280.dp).align(Alignment.CenterHorizontally),
       style = Relay.type.body(16, color = Relay.colors.neutral[700]).copy(textAlign = TextAlign.Center),
     )
@@ -83,6 +85,9 @@ fun WelcomeScreen(
       error = error != null,
       onDone = submit,
     )
+    Spacer(Modifier.height(16.dp))
+    FieldLabel("Server address")
+    TextInput(server, { server = it; onEdit() }, "http://192.168.1.10:8787", 255, error != null, onDone = submit)
     ErrorLine(error, padding = PaddingValues(start = 16.dp, top = 10.dp))
   }
 }

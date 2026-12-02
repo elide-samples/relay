@@ -8,6 +8,11 @@ use crate::wire::{Envelope, User};
 const PORTRAITS: &[&str] = &["gem", "moon", "ring", "bloom", "pair", "arch"];
 
 pub(super) fn register(tx: &Transaction, name: &str, portrait: Option<&str>, now: i64) -> Result<Envelope> {
+  let (user, token) = new_user(tx, name, portrait, now)?;
+  Ok(quiet(json!({ "token": token, "user": user })))
+}
+
+pub(super) fn new_user(tx: &Transaction, name: &str, portrait: Option<&str>, now: i64) -> Result<(User, String)> {
   let name = checked_name(name, 24)?;
   let portrait = checked_kind(portrait, PORTRAITS, "portrait")?;
 
@@ -22,7 +27,7 @@ pub(super) fn register(tx: &Transaction, name: &str, portrait: Option<&str>, now
     name,
     portrait,
   };
-  Ok(quiet(json!({ "token": token, "user": user })))
+  Ok((user, token))
 }
 
 pub(super) fn profile(tx: &Transaction, token: Option<String>, name: Option<String>, portrait: Option<String>) -> Result<Envelope> {

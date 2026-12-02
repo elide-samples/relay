@@ -16,6 +16,12 @@ pub enum Request {
   Whoami {
     token: Option<String>,
   },
+  #[serde(rename = "machine_start")]
+  MachineStart {},
+  #[serde(rename = "machine_join")]
+  MachineJoin {
+    name: String,
+  },
   Rooms {
     token: Option<String>,
   },

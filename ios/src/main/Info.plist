@@ -6,6 +6,8 @@
   <!-- 127.0.0.1 works because the simulator uses the Mac's network. -->
   <key>RelayServer</key>
   <string>http://127.0.0.1:8787</string>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Relay connects to your messaging server on the local network.</string>
   <!-- The dev server is plain HTTP. -->
   <key>NSAppTransportSecurity</key>
   <dict>

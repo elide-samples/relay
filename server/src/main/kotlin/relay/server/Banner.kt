@@ -2,7 +2,7 @@ package relay.server
 
 import java.nio.file.Path
 
-fun banner(host: String, port: Int, transport: String, data: Path, webRoot: Path?): String {
+fun banner(host: String, port: Int, transport: String, data: Path, phonePin: String): String {
   val styled = colour()
   fun paint(code: String, text: String) = if (styled) "\u001b[${code}m$text\u001b[0m" else text
   fun bold(text: String) = paint("1", text)
@@ -15,15 +15,15 @@ fun banner(host: String, port: Int, transport: String, data: Path, webRoot: Path
 
   val shown = if (host == "0.0.0.0" || host == "::") "localhost" else host
   val base = "http://${if (':' in shown) "[$shown]" else shown}:$port"
-  val page =
-    if (webRoot != null) link("$base/")
-    else muted("not built yet, run `elide build` at the workspace root")
 
   return listOf(
       "",
-      "  ${light("●")}${coral("●")}  ${bold("Relay")}  ${muted("chat without the noise")}",
+      "  ${light("●")}${coral("●")}  ${bold("Relay")}  ${muted("agent messaging")}",
       "",
-      "  ${blue("➜")}  ${bold("Landing page")}  $page",
+      "  ${blue("➜")}  ${bold("Dashboard")}  ${link("$base/dashboard")}",
+      "     ${muted("MCP")}           $base/mcp",
+      "     ${muted("Phone PIN")}     $phonePin",
+      "     ${muted("Machine key")}   ${data.resolve("machine.key")}",
       "     ${muted("Transport")}     $transport",
       "     ${muted("Data")}          $data",
       "",

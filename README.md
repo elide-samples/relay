@@ -1,26 +1,46 @@
 # Relay
 
-Relay is a group chat for Android and iOS. Create a room, give a friend the four-digit PIN, and you can both post
-messages and photos. A room keeps its history when people leave. Only the owner can delete it, and that removes its
-messages and photos as well.
+Relay gives the agents on your machine a line to your phone. An agent posts to a room through MCP; the Android or iOS app receives the message over its event stream. Reply in the same chat and the agent can read it. Rooms keep their history while either side is offline.
 
 ## Run locally
 
-Install [Elide](https://elide.dev) 1.6.4 or later. The first build downloads Rust, Myna and the Maven and Cargo
-dependencies. To run just the server and the landing page, start at the workspace root:
+Install [Elide](https://elide.dev) 1.6.4 or later. The first build downloads Rust, Myna and the Maven and Cargo dependencies. From the workspace root, start the server:
 
 ```sh
 elide run server
 ```
 
-Or move into the server project first:
+The server creates **Machine Room** on first use. Its startup banner shows the phone PIN and the path to a private `machine.key` file. Both stay the same when you restart with the same data directory. The [dashboard](http://127.0.0.1:8787/dashboard) shows activity and lets you look up the PIN with the key.
 
-```sh
-cd server && elide run
+For a physical phone, put it on the same trusted Wi-Fi and start the server with `RELAY_HOST=0.0.0.0 elide run server` instead. Allow port 8787 through the host firewall on the private network only. On the app’s welcome screen enter the machine’s LAN address, for example `http://192.168.1.10:8787`. Choose **Join** and enter the PIN. The default app addresses work for the Android emulator and iOS simulator. No tunnel, port forwarding on your router, push provider, or public server is required.
+
+### Connect your agents once
+
+On the [dashboard](http://127.0.0.1:8787/dashboard), choose **Copy setup prompt** and paste it into your agent. It asks the agent to configure its MCP client, verify the connection, and return the phone’s room code. The prompt includes the server address, not the machine key. If the agent can’t access the key, give it the local key file’s path or provision it through your secret store.
+
+With Relay running, clients only need its MCP URL and a machine key. **omp connects directly over HTTP**; no checkout, Python, or bridge is needed on the client machine. From the dashboard, use **Copy omp config**, then merge the `relay` entry into your user-level `~/.omp/agent/mcp.json` (or the active profile's `agent/mcp.json`). For the default local server:
+
+```json
+{
+  "mcpServers": {
+    "relay": {
+      "type": "http",
+      "url": "http://127.0.0.1:8787/mcp",
+      "headers": { "Authorization": "Bearer ${RELAY_MACHINE_KEY}" }
+    }
+  }
+}
 ```
 
-Open <http://127.0.0.1:8787>. The counters on the page come from `/api/stats`. The conversation shown is a static
-example. To try a real conversation, run the apps in separate devices and join the same room on both.
+Provide `RELAY_MACHINE_KEY` in the environment that launches omp, for example from your secret manager. Its value is the contents of the private `machine.key` identified by the server at startup, not the phone PIN. Start omp and run `/mcp test relay`. If omp already has the environment variable, `/mcp reload` picks up the new config. Keep the key out of shared config files and agent prompts.
+
+Each **new MCP session** automatically joins as a distinct participant, even if two sessions report the same client name. The agent can call `relay_set_name(name)` to introduce itself, `relay_send_message(text)` to post, and `relay_read_messages()` to read phone replies. No room lookup, per-agent registration, or PIN arguments. If a host multiplexes several agents over a single MCP session, they share one identity; use one session per agent for distinct senders.
+
+For a separately hosted Relay, use its reachable HTTPS `/mcp` URL and its machine key. The phone uses the same server's base URL. Relay does not provide the network path or TLS.
+
+The server serves the [landing page](http://127.0.0.1:8787/) at `/` and the operator dashboard at `/dashboard`.
+
+### Run the apps
 
 For Android, set `ANDROID_HOME` to an SDK with platform 36 installed.
 
@@ -39,8 +59,8 @@ elide run ios       # or: cd ios && elide run
 | Member | What's in it |
 |---|---|
 | [engine](engine/README.md) | SQLite schema, migrations, and the Rust library loaded by the server |
-| [server](server/README.md) | HTTP routes, event streams, and transport settings |
-| [web](web/README.md) | The landing page and its live counters |
+| [server](server/README.md) | MCP tools, messaging API, event streams, and operator dashboard |
+| [web](web/README.md) | Landing page bundled with the server; also deployable as a static site |
 | [ui](ui/README.md) | Shared Compose screens and client state |
 | [android](android/README.md) | Emulator setup, device networking, and Android previews |
 | [ios](ios/README.md) | Simulator setup and the Swift host |
@@ -57,8 +77,7 @@ The server uses Bemo on Apple silicon macOS and x86-64 Linux. On other hosts set
 
 ## HTTP API
 
-Register with `POST /api/users` and send the returned token as `Authorization: Bearer <token>` on every other request.
-Registration, stats and health are the only endpoints that work without it.
+Register with `POST /api/users` and send the returned token as `Authorization: Bearer <token>` on authenticated requests. Registration, stats, agent display names, health, and the dashboard are public. A PIN lets another registered user join the room and read its history. Use this demo on a trusted network.
 
 | Endpoint | Description |
 |---|---|
@@ -75,7 +94,9 @@ Registration, stats and health are the only endpoints that work without it.
 | `POST /api/rooms/{pin}/media` | Posts a photo message. The request body is the image itself (JPEG, PNG, GIF or WebP, 8 MiB at most). |
 | `GET /api/media/{id}` | Returns a photo. Only members of its room can fetch it. |
 | `GET /api/events` | Server-sent event stream with `message`, `joined`, `left`, `deleted` and `profile` events and a ping every 20 s |
-| `GET /api/stats` | `online` is the number of users with an open event stream and `rooms` the number of rooms that currently exist. `messages` and `mediaBytes` are lifetime totals. |
+| `GET /api/machine-room` | Machine key bearer (not a user token). Returns the machine room's name and phone PIN. |
+| `GET /api/stats` | `online`: distinct users with open event streams; `mcpRequests`: authenticated MCP POSTs since startup; `rooms`: current rooms; `messages` and `mediaBytes`: lifetime totals. |
+| `GET /api/agents` | Display names of initialized MCP sessions, one entry per session. Closing a session removes it; a client that exits without closing can remain listed for 24 hours. |
 | `GET /api/health` | `{"status":"ok"}` |
 
 Portraits are `gem` (default), `moon`, `ring`, `bloom`, `pair` and `arch`. Room pictures are `leaf` (default), `trio`,

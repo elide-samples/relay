@@ -1,14 +1,18 @@
-# Landing page
+# Relay landing page
 
-The conversation and the PIN pad on the page are mock-ups. The counters are real. `src/app.ts` polls `GET /api/stats` every few seconds and keeps showing the last values if the server goes away.
+The [Relay server](../server/README.md) includes this page at `/` and serves its operator dashboard at `/dashboard`. The landing page illustrates a machine-room conversation; it does not show live messages.
 
-From the workspace root:
+## Build and preview
+
+From the Relay workspace root, with [Elide](https://elide.dev) installed:
 
 ```sh
 elide build web:bundle-site-site
-(cd server && elide run)
+python3 -m http.server 8000 --bind 127.0.0.1 --directory web/.dev/sites/site
 ```
 
-Open <http://127.0.0.1:8787>. Edit the markup in `src/index.html` and the page layout in `src/styles.css`. Elide compiles the TypeScript and writes the site to `web/.dev/sites/site`. After editing, rebuild and refresh. The server doesn't need a restart.
+Open <http://127.0.0.1:8000>. Edit `web/src/index.html` for content, `web/src/styles.css` for layout, or `web/src/app.js` for the theme toggle. Rebuild and refresh to see changes.
 
-If you serve the built files separately, append `?api=http://127.0.0.1:8787` to the page URL to read counters from a local [Relay server](../server/README.md).
+## Deploy
+
+Publish the contents of `web/.dev/sites/site/` together. If hosting separately, point the dashboard link to your Relay server; a static host cannot provide the operator API.

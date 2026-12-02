@@ -54,7 +54,6 @@ dependencies {
   new Android.Libraries {
     androidx {
       ["activity-compose"] = "1.9.3"
-      // emoji2 comes in with Compose 1.12 and needs lifecycle-process at startup, but the resolver doesn't pick it up.
       ["lifecycle-process"] = "2.9.4"
     }
     compose { version = "1.12.1"; modules { "foundation"; "animation"; "ui-tooling" } }

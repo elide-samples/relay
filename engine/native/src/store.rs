@@ -9,7 +9,7 @@ mod users;
 use std::path::Path;
 use std::sync::Mutex;
 
-use rusqlite::{Connection, Transaction, params};
+use rusqlite::{Connection, Transaction, TransactionBehavior, params};
 use serde_json::{Value, json};
 
 use crate::seam::Status;
@@ -79,6 +79,11 @@ impl Store {
       Request::Profile { token, name, portrait } => self.command(|tx| users::profile(tx, token, name, portrait)),
       Request::Whoami { token } => self.command(|tx| Ok(quiet(json!({ "user": users::authenticate(tx, token)? })))),
 
+      // Reserve the writer before looking up the singleton, including across open Store handles.
+      Request::MachineStart {} => json(self.transaction(TransactionBehavior::Immediate, |tx| rooms::machine_start(tx, now_ms))),
+      Request::MachineJoin { name } => json(self.transaction(TransactionBehavior::Immediate, |tx| {
+        rooms::machine_join(tx, &name, now_ms)
+      })),
       Request::Rooms { token } => self.command(|tx| rooms::list(tx, token)),
       Request::Create { token, name, picture } => self.command(|tx| rooms::create(tx, token, &name, picture.as_deref(), now_ms)),
       Request::Join { token, pin } => self.command(|tx| rooms::join(tx, token, &pin, now_ms)),
@@ -88,7 +93,7 @@ impl Store {
       Request::Messages { token, pin, before, limit } => self.command(|tx| messages::history(tx, token, &pin, before, limit)),
       Request::Post { token, pin, text } => self.command(|tx| messages::send(tx, token, &pin, &text, now_ms)),
       Request::Read { token, pin, seq } => self.command(|tx| messages::mark_read(tx, token, &pin, seq)),
-      Request::Media { token, id } => match self.transaction(|tx| photos::load(tx, token, &id)) {
+      Request::Media { token, id } => match self.transaction(TransactionBehavior::Deferred, |tx| photos::load(tx, token, &id)) {
         Ok((content, bytes)) => Outcome::Image(content, bytes),
         Err(Fail(status, reason)) => Outcome::Error(status, reason),
       },
@@ -106,13 +111,13 @@ impl Store {
   }
 
   fn command(&self, work: impl FnOnce(&Transaction) -> Result<Envelope>) -> Outcome {
-    json(self.transaction(work))
+    json(self.transaction(TransactionBehavior::Deferred, work))
   }
 
-  fn transaction<T>(&self, work: impl FnOnce(&Transaction) -> Result<T>) -> Result<T> {
+  fn transaction<T>(&self, behavior: TransactionBehavior, work: impl FnOnce(&Transaction) -> Result<T>) -> Result<T> {
     // A poisoned lock is fine to reuse. The request that panicked had its transaction rolled back.
     let mut db = self.db.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-    let tx = db.transaction()?;
+    let tx = db.transaction_with_behavior(behavior)?;
     let value = work(&tx)?;
     tx.commit()?;
     Ok(value)

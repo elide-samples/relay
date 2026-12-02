@@ -18,7 +18,16 @@ local bemoNative =
   else null
 
 name = "server"
-description = "The Relay HTTP API on Ktor and Netty, with Bemo as the transport and the Rust engine for storage."
+description = "Relay messaging, MCP tools, and the operator dashboard."
+
+sources {
+  ["main"] {
+    resources {
+      new { from = "src/main/resources" }
+      new { from = "../web/src"; into = "site" }
+    }
+  }
+}
 
 jvm {
   main = "relay.server.MainKt"
