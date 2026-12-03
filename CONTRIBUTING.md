@@ -2,7 +2,7 @@
 
 Follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report bugs through [elide.help](https://elide.help/docs/reporting-issues); report vulnerabilities [privately](SECURITY.md). Keep machine keys, phone PINs, room histories and signing credentials out of reports.
 
-Use the Elide toolchain in the [source build instructions](README.md#run-from-source). From the workspace root, the server checks are:
+Use the Elide toolchain in the [quick start](README.md#quick-start). From the workspace root, the server checks are:
 
 ```sh
 elide build engine:cargo-test engine:jvm-test server:relay

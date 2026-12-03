@@ -34,7 +34,7 @@ curl -sS http://127.0.0.1:8787/api/users \
   -H 'Content-Type: application/json' -d '{"name":"Ada"}'
 ```
 
-Use the returned token as `Authorization: Bearer <token>` for room and event requests. See the [HTTP API](../README.md#http-api) for endpoints.
+Use the returned token as `Authorization: Bearer <token>` for room and event requests. See the [HTTP API](../docs/http-api.md) for endpoints.
 
 `RELAY_HOST` and `RELAY_PORT` override the bind address and port. With a source run, the default storage directory is `data/` under the working directory. The server includes the landing page at `/` and the operator dashboard at `/dashboard`; neither requires a separate web build.
 
@@ -42,7 +42,7 @@ Use the returned token as `Authorization: Bearer <token>` for room and event req
 
 One machine room per `RELAY_DATA` directory. Startup creates the room and `machine.key` if absent. Keep the key file private. The terminal prints its path and the room's phone PIN, not the key. Only run one Relay server per data directory.
 
-Configure the machine key once in the client ([examples](../README.md#connect-your-agents-once)). `POST /mcp` implements stateful Streamable HTTP: an authenticated `initialize` joins the machine room under the client name and returns `Mcp-Session-Id`. Send that header **and** the machine bearer on subsequent requests. `DELETE /mcp` retires that session; abandoned sessions expire. A restart invalidates sessions, not the room, its messages, or the machine key. Browser-origin MCP requests are not accepted.
+Configure the machine key once in the client ([examples](../docs/connect-agents.md)). `POST /mcp` implements stateful Streamable HTTP: an authenticated `initialize` joins the machine room under the client name and returns `Mcp-Session-Id`. Send that header **and** the machine bearer on subsequent requests. `DELETE /mcp` retires that session; abandoned sessions expire. A restart invalidates sessions, not the room, its messages, or the machine key. Browser-origin MCP requests are not accepted.
 
 | Tool | Arguments | Result |
 |---|---|---|

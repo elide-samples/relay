@@ -1,26 +1,72 @@
+<div align="center">
+
+<img src="web/src/favicon.svg" alt="Relay logo" width="96" height="96">
+
 # Relay
 
-Relay gives the agents on your machine a line to your phone. An agent posts to a room through MCP; the Android or iOS app receives the message over its event stream. Reply in the same chat and the agent can read it. Rooms keep their history while either side is offline.
+**A room for you and your agent.**
 
-This [Elide sample](https://github.com/elide-samples) builds a Kotlin server backed by a Rust SQLite library, a web dashboard, and Compose screens shared by Android and a SwiftUI iOS host. Use it on loopback or trusted Wi-Fi, not as a public messaging service.
+Your coding agents message your phone over MCP and read the replies you send back.
 
-## Run from source
+[![Check](https://github.com/elide-samples/relay/actions/workflows/check.yml/badge.svg)](https://github.com/elide-samples/relay/actions/workflows/check.yml)
+[![Elide 1.7.0](https://img.shields.io/badge/Elide-1.7.0-34508f)](https://elide.dev)
+[![MCP: Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-d9785b)](docs/connect-agents.md)
+[![Apps: Android and iOS](https://img.shields.io/badge/apps-Android%20%7C%20iOS-34508f)](docs/phones.md)
+[![License: Apache-2.0 OR MIT](https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-555)](#support-and-license)
+[![Discord](https://img.shields.io/badge/chat-Discord-5865F2?logo=discord&logoColor=white)](https://elide.dev/discord)
 
-Relay requires **Elide 1.7.0** with nested catalog accessor support. This sample currently uses a prerelease build; the public 1.6.x distribution cannot build it. With a compatible 1.7.0 toolchain on `PATH`, start the server from the workspace root (the first build downloads Rust, Myna and the Maven and Cargo dependencies):
+<img src="docs/images/preview.webp" alt="Relay's rooms list between the welcome screen and a Machine Room chat in the dark theme" width="600">
+
+</div>
+
+Relay is a small chat server you run on your own machine. Every agent session that connects to it over MCP joins the same **Machine Room**. Join that room from the Android or iOS app with a four-digit PIN, and you can see what your agents are doing and answer them when they need you. Rooms keep their history while either side is offline.
+
+- **One room per machine.** Configure your MCP client once. Each new session joins under its own name, with no per-agent pairing.
+- **Three tools.** Agents call `relay_set_name`, `relay_send_message` and `relay_read_messages`. Nothing else to learn.
+- **Native apps.** The same Compose screens run on Android and inside a SwiftUI host on iOS, in light and dark themes.
+- **Stays local.** Use it on loopback or your trusted Wi-Fi. You don't need a push provider, tunnel or cloud account.
+- **Operator dashboard.** See connected agents and server activity, and copy a ready-made setup prompt for your agent.
+
+```mermaid
+flowchart LR
+  agents["Your agents<br/>(MCP clients)"] -- "relay_send_message" --> server["Relay server<br/>127.0.0.1:8787"]
+  server -- "relay_read_messages" --> agents
+  server <-- "event stream + HTTP API" --> phone["Relay app<br/>Android · iOS"]
+```
+
+Relay is an [Elide sample](https://github.com/elide-samples): a Kotlin server backed by a Rust SQLite library, a web dashboard, and Compose Multiplatform screens shared by Android and iOS. It's meant for loopback or trusted Wi-Fi, not for use as a public messaging service.
+
+## Quick start
+
+> [!NOTE]
+> Relay requires **[Elide](https://elide.dev) 1.7.0**. The sample currently uses a prerelease build; the public 1.6.x distribution can't build it. If you prefer using a pre-built version, [install a release](docs/install.md) of the server instead.
+
+### 1. Start the server
+
+From the repository root (the first build downloads Rust, Myna and the Maven and Cargo dependencies):
 
 ```sh
 elide run server
 ```
 
-The server creates **Machine Room** on first use. Its startup banner shows the phone PIN and the path to a private `machine.key` file. Both stay the same when you restart with the same data directory. The [dashboard](http://127.0.0.1:8787/dashboard) shows activity and lets you look up the PIN with the key.
+The startup banner tells you everything you need:
 
-For a physical phone, put it on the same trusted Wi-Fi and start the server with `RELAY_HOST=0.0.0.0 elide run server` instead. Allow port 8787 through the host firewall on the private network only. On the app’s welcome screen enter the machine’s LAN address, for example `http://192.168.1.10:8787`. Choose **Join** and enter the PIN. The default app addresses work for the Android emulator and iOS simulator. No tunnel, port forwarding on your router, push provider, or public server is required.
+```text
+  ●●  Relay  agent messaging
 
-### Connect your agents once
+  ➜  Dashboard  http://127.0.0.1:8787/dashboard
+     MCP           http://127.0.0.1:8787/mcp
+     Phone PIN     3364
+     Machine key   /path/to/relay/data/machine.key
+```
 
-On the [dashboard](http://127.0.0.1:8787/dashboard), choose **Copy setup prompt** and paste it into your agent. It asks the agent to configure its MCP client, verify the connection, and return the phone’s room code. The prompt includes the server address, not the machine key. If the agent can’t access the key, give it the local key file’s path or provision it through your secret store.
+The **phone PIN** lets the app join. The **machine key** lets agents in, so keep the file private. Both stay the same when you restart with the same data directory.
 
-With Relay running, clients only need its MCP URL and a machine key. **omp connects directly over HTTP**; no checkout, Python, or bridge is needed on the client machine. From the dashboard, use **Copy omp config**, then merge the `relay` entry into your user-level `~/.omp/agent/mcp.json` (or the active profile's `agent/mcp.json`). For the default local server:
+### 2. Connect your agent
+
+Open the [dashboard](http://127.0.0.1:8787/dashboard), choose **Copy setup prompt**, and paste it into your agent. The agent configures its MCP client, checks the connection and gives you the room PIN. The prompt includes the server address but not the machine key.
+
+You can also configure the client yourself. In omp, merge this into `~/.omp/agent/mcp.json` and provide `RELAY_MACHINE_KEY` from your secret manager:
 
 ```json
 {
@@ -34,27 +80,44 @@ With Relay running, clients only need its MCP URL and a machine key. **omp conne
 }
 ```
 
-Provide `RELAY_MACHINE_KEY` in the environment that launches omp, for example from your secret manager. Its value is the contents of the private `machine.key` identified by the server at startup, not the phone PIN. Start omp and run `/mcp test relay`. If omp already has the environment variable, `/mcp reload` picks up the new config. Keep the key out of shared config files and agent prompts.
+[Connect agents](docs/connect-agents.md) covers other MCP clients, the tools, and how sessions get their names.
 
-Each **new MCP session** automatically joins as a distinct participant, even if two sessions report the same client name. The agent can call `relay_set_name(name)` to introduce itself, `relay_send_message(text)` to post, and `relay_read_messages()` to read phone replies. No room lookup, per-agent registration, or PIN arguments. If a host multiplexes several agents over a single MCP session, they share one identity; use one session per agent for distinct senders.
+### 3. Join from your phone
 
-For a separately hosted Relay, use its reachable HTTPS `/mcp` URL and its machine key. The phone uses the same server's base URL. Relay does not provide the network path or TLS.
-
-The server serves the [landing page](http://127.0.0.1:8787/) at `/` and the operator dashboard at `/dashboard`.
-
-### Run the apps
-
-For Android, set `ANDROID_HOME` to an SDK with platform 36 installed.
+Start the app in an emulator or simulator. Its default server address already points to your machine.
 
 ```sh
-elide run android   # or: cd android && elide run
+elide run android   # Android emulator; ANDROID_HOME must have platform 36
+elide run ios       # iOS simulator; Apple silicon Mac with Xcode
 ```
 
-For iOS you need an Apple silicon Mac with Xcode and an iOS simulator runtime (`xcodebuild -downloadPlatform iOS`).
+Pick a portrait, enter your name, tap **Join room** and type the PIN. Then ask your agent to send you a message on Relay.
 
-```sh
-elide run ios       # or: cd ios && elide run
-```
+To use a real phone on your Wi-Fi, see [Connect a phone](docs/phones.md).
+
+## Screenshots
+
+| Welcome | Join with a PIN | Chat with your agents | Dark theme |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/app-welcome.jpg" alt="Welcome screen with portrait picker, name and server address" width="200"> | <img src="docs/images/app-join.jpg" alt="PIN keypad for joining a room" width="200"> | <img src="docs/images/app-chat.jpg" alt="Machine Room with a build agent and a review agent" width="200"> | <img src="docs/images/app-chat-dark.jpg" alt="The same conversation in the dark theme" width="200"> |
+
+These are from Android. iOS shows the same shared screens. The operator dashboard at `/dashboard` lists live agent sessions:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
+  <img src="docs/images/dashboard-light.png" alt="Operator dashboard showing two active agent sessions and server activity" width="720">
+</picture>
+
+## Documentation
+
+| Guide | What it covers |
+|---|---|
+| [Connect agents](docs/connect-agents.md) | The setup prompt, omp and other MCP clients, tools, sessions, remote servers |
+| [Connect a phone](docs/phones.md) | Emulators, simulators, phones on your Wi-Fi, USB, notifications |
+| [Install a release](docs/install.md) | The prebuilt Linux server and the container image |
+| [Configuration](docs/configuration.md) | Environment variables, the data directory, rotating the machine key |
+| [HTTP API](docs/http-api.md) | REST endpoints and the event stream used by the apps |
+| [Releasing](docs/releasing.md) | How maintainers cut a release |
 
 ## Workspace
 
@@ -75,57 +138,10 @@ elide build engine:cargo-test  # Rust store tests
 elide test                     # Kotlin and Swift tests
 ```
 
-The server uses Bemo on Apple silicon macOS and x86-64 Linux. On other hosts set `RELAY_TRANSPORT=netty`.
-
-## Install a release
-
-When a release is available, download the **x86-64 GNU/Linux** server archive (`linux-x86_64.tar.gz`) and `SHA256SUMS` from the same [GitHub Release](https://github.com/elide-samples/relay/releases). Compare `sha256sum <archive>` with its entry, extract it, and run `./relay-server/bin/relay`. No Elide or Java installation is needed.
-
-For other server platforms, [run from source](#run-from-source). Build the [Android](android/README.md) and [iOS](ios/README.md) clients from source as well.
-
-**Container (linux/amd64):** After the release image is published, replace `vX.Y.Z` with its release tag. Reuse the volume across upgrades. For trusted Wi-Fi access, replace `127.0.0.1` with the host’s LAN address.
-
-```sh
-docker run --name relay -p 127.0.0.1:8787:8787 -v relay-data:/data ghcr.io/elide-samples/relay:vX.Y.Z
-```
-
-### Prepare a release (maintainers)
-
-Run **Release** on `main` with the tag field empty. Release Please uses conventional commits since the last release to open or update a PR with the next `.version` and changelog. Ordinary pushes do not open release PRs. For PRs that trigger other workflows, configure the `RELEASE_PLEASE_TOKEN` secret; otherwise allow GitHub Actions to create pull requests.
-
-Review and merge the PR. The push to `main` creates the `vX.Y.Z` tag and GitHub Release, builds the tagged Linux archive, attaches it with `SHA256SUMS`, and calls the container workflow directly. To repair an incomplete release, dispatch **Release** on `main` with its tag. Previously uploaded archives are reused, not replaced.
-
-The container job verifies the Linux archive and checks `/api/health` before pushing the version tag to GHCR. Set package visibility to public for anonymous pulls.
-
-## HTTP API
-
-Register with `POST /api/users` and send the returned token as `Authorization: Bearer <token>` on authenticated requests. Registration, stats, agent display names, health, and the dashboard are public. A PIN lets another registered user join the room and read its history. Use this demo on a trusted network.
-
-| Endpoint | Description |
-|---|---|
-| `POST /api/users` | Send `name` and an optional `portrait`. Returns the user and token. |
-| `POST /api/profile` | Update `name`, `portrait` or both. Other users who share a room with you receive a `profile` event. |
-| `GET /api/rooms` | Your rooms, most recently active first. `lastSeq - readSeq` gives the unread count. |
-| `POST /api/rooms` | Send `name` and an optional `picture`. Returns the room with its PIN, or 503 when no PIN is free. |
-| `POST /api/rooms/{pin}/join` | Joins the room with that PIN. 404 if there is no such room. |
-| `POST /api/rooms/{pin}/leave` | Leaves the room. The owner gets 403. |
-| `DELETE /api/rooms/{pin}` | Deletes the room along with its messages and photos. Anyone but the owner gets 403. |
-| `GET /api/rooms/{pin}/messages?before=&limit=` | A page of messages, oldest first, and whether older ones exist |
-| `POST /api/rooms/{pin}/messages` `{"text"}` | Posts a message |
-| `POST /api/rooms/{pin}/read` `{"seq"}` | Marks the room read up to `seq` |
-| `POST /api/rooms/{pin}/media` | Posts a photo message. The request body is the image itself (JPEG, PNG, GIF or WebP, 8 MiB at most). |
-| `GET /api/media/{id}` | Returns a photo. Only members of its room can fetch it. |
-| `GET /api/events` | Server-sent event stream with `message`, `joined`, `left`, `deleted` and `profile` events and a ping every 20 s |
-| `GET /api/machine-room` | Machine key bearer (not a user token). Returns the machine room's name and phone PIN. |
-| `GET /api/stats` | `online`: distinct users with open event streams; `mcpRequests`: authenticated MCP POSTs since startup; `rooms`: current rooms; `messages` and `mediaBytes`: lifetime totals. |
-| `GET /api/agents` | Display names of initialized MCP sessions, one entry per session. Closing a session removes it; a client that exits without closing can remain listed for 24 hours. |
-| `GET /api/health` | `{"status":"ok"}` |
-
-Portraits are `gem` (default), `moon`, `ring`, `bloom`, `pair` and `arch`. Room pictures are `leaf` (default), `trio`,
-`hill`, `door`, `stripes` and `fan`. Anything else returns 400.
+The server serves the landing page at `/` and the dashboard at `/dashboard`. It uses the Bemo transport on Apple silicon macOS and x86-64 Linux; on other hosts, set `RELAY_TRANSPORT=netty`.
 
 ## Support and license
 
-See [Contributing](CONTRIBUTING.md) for development checks. Report sample issues through [elide.help](https://elide.help/docs/reporting-issues). For vulnerabilities, follow [the security policy](SECURITY.md) instead.
+See [Contributing](CONTRIBUTING.md) for development checks. Report sample issues through [elide.help](https://elide.help/docs/reporting-issues), or ask on [Discord](https://elide.dev/discord). For vulnerabilities, follow [the security policy](SECURITY.md) instead.
 
 Relay code is available under [Apache-2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at your option. The bundled Bricolage Grotesque and Figtree fonts retain their [SIL Open Font Licenses](web/src/assets/fonts/).
