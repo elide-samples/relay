@@ -31,9 +31,9 @@
 			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
 			MARKETING_VERSION = 1.0;
-			PRODUCT_BUNDLE_IDENTIFIER = relay.app;
+			PRODUCT_BUNDLE_IDENTIFIER = dev.elide.relay.app;
 			PRODUCT_NAME = Relay;
-			RELAY_FRAMEWORK_DIR = "$(SRCROOT)/.dev/device/build";
+			RELAY_FRAMEWORK_DIR = "$(SRCROOT)/.dev/ios/app/framework";
 			SUPPORTED_PLATFORMS = iphoneos;
 			TARGETED_DEVICE_FAMILY = "1,2";
 		}; name = Release; };

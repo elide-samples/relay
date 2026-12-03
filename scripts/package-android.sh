@@ -34,7 +34,7 @@ apk=relay-android-$version-$code.apk
   --ks-pass env:RELAY_ANDROID_STORE_PASSWORD --key-pass env:RELAY_ANDROID_KEY_PASSWORD \
   --v4-signing-enabled false --out "$stage/$apk" "$unsigned"
 badging=$("$tools/aapt2" dump badging "$stage/$apk")
-if [[ $badging != "package: name='relay.app' versionCode='$code' versionName='$version' "* || $badging == *$'\napplication-debuggable'* ]]; then
+if [[ $badging != "package: name='dev.elide.relay.app' versionCode='$code' versionName='$version' "* || $badging == *$'\napplication-debuggable'* ]]; then
   echo 'Refusing to distribute: APK has unexpected package, version or debug metadata' >&2
   exit 1
 fi

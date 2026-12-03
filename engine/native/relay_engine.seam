@@ -1,4 +1,4 @@
-module relay_engine abi=1 target=aarch64-apple-darwin java_package=relay.engine.generated java_class=RelayNative rust_implementation=trait
+module relay_engine abi=1 target=aarch64-apple-darwin java_package=dev.elide.relay.engine.generated java_class=RelayNative rust_implementation=trait
 
 enum Status type=i32
   value ok = 0

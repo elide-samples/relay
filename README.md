@@ -24,7 +24,7 @@ The container job verifies the Linux archive and checks `/api/health` before pus
 
 ## Run from source
 
-Install [Elide](https://elide.dev) 1.6.4 or later. The first build downloads Rust, Myna and the Maven and Cargo dependencies. From the workspace root, start the server:
+Install [Elide](https://elide.dev) 1.7.0. The workspace requires that version and the release workflow requests it explicitly. The first build downloads Rust, Myna and the Maven and Cargo dependencies. From the workspace root, start the server:
 
 ```sh
 elide run server

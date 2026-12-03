@@ -1,4 +1,7 @@
 .dev/
+!/.dev/
+/.dev/*
+!/.dev/elide.lock.v2.bin
 .DS_Store
 workspace.json
 .idea/

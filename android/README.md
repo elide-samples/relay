@@ -22,7 +22,7 @@ export RELAY_ANDROID_KEY_ALIAS=relay
 scripts/package-android.sh 1.0.0 1
 ```
 
-Distribute `dist/relay-android-1.0.0-1.apk`, not the unsigned intermediate under `.dev/`. The script verifies the signature and prints the signer's SHA-256 certificate fingerprint. Record it with the first release and compare it on every update. Always sign with the **same key**, keep the application ID `relay.app`, and increase the integer version code for every release (up to 2100000000). The version name is the user-facing label.
+Distribute `dist/relay-android-1.0.0-1.apk`, not the unsigned intermediate under `.dev/`. The script verifies the signature and prints the signer's SHA-256 certificate fingerprint. Record it with the first release and compare it on every update. Always sign with the **same key**, keep the application ID `dev.elide.relay.app`, and increase the integer version code for every release (up to 2100000000). The version name is the user-facing label.
 
 ## Development
 
@@ -37,10 +37,10 @@ The emulator reaches the development machine at `http://10.0.2.2:8787`. On a phy
 
 The photo picker and notification permission launchers are registered in `MainActivity`. The activity and `RelayService` share one store, so the event stream stays up when the activity is recreated. There is no push provider. The persistent "Listening for messages" notification is the foreground service that keeps that stream open.
 
-To inspect a seeded screen without setting up a room, launch a [preview](src/main/kotlin/relay/app/Previews.kt) after installing the app:
+To inspect a seeded screen without setting up a room, launch a [preview](src/main/kotlin/dev/elide/relay/app/Previews.kt) after installing the app:
 
 ```sh
-adb shell am start -n relay.app/androidx.compose.ui.tooling.PreviewActivity --es composable relay.app.PreviewsKt.ChatPreview
+adb shell am start -n dev.elide.relay.app/androidx.compose.ui.tooling.PreviewActivity --es composable dev.elide.relay.app.PreviewsKt.ChatPreview
 ```
 
 To get a photo into the emulator's picker, push a file to it and have the media scanner index it. From the directory containing `photo.jpg`:

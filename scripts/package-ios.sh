@@ -20,11 +20,11 @@ if [[ "$mode" = device ]]; then
   esac
 fi
 
-elide build ios:app
 mkdir -p "$dist"
 stage=$(mktemp -d "$dist/.ios.XXXXXXXX")
 trap 'rm -rf "$stage"' EXIT
 if [[ "$mode" = simulator ]]; then
+  elide --no-env --no-properties build ios:app
   app="$stage/Relay.app"
   ditto ios/.dev/artifacts/app.app "$app"
   codesign --verify --deep --strict "$app"
@@ -34,13 +34,10 @@ if [[ "$mode" = simulator ]]; then
   exit
 fi
 
-# Elide supplies the compiler graph, but cannot target a phone itself. Recompile
-# both Kotlin modules (including cinterop klibs) before linking Swift for iphoneos.
-mkdir "$stage/framework"
-python3 scripts/package-ios-framework.py "$stage/framework"
+# Build only the device framework; Xcode archives the Swift app and handles distribution signing.
+elide --no-env --no-properties build --release ios:ios-framework-app
 args=(-project ios/Relay.xcodeproj -scheme Relay -configuration Release
-      -destination 'generic/platform=iOS' -derivedDataPath "$stage/derived"
-      "RELAY_FRAMEWORK_DIR=$stage/framework")
+      -destination 'generic/platform=iOS' -derivedDataPath "$stage/derived")
 archive="$stage/Relay.xcarchive"
 if [[ "$mode" = device-check ]]; then
   args+=(CODE_SIGNING_ALLOWED=NO)

@@ -5,7 +5,7 @@
     { "glob": "kotlin/**/*.kotlin_builtins" }
   ],
   "reflection": [
-    { "type": "relay.server.DeferredRead" },
+    { "type": "dev.elide.relay.server.DeferredRead" },
     { "type": "io.ktor.server.netty.NettyChannelInitializer" },
     { "type": "io.ktor.server.netty.KtorReadTimeoutHandler" },
     { "type": "io.ktor.server.netty.NettyDirectDecoder" },

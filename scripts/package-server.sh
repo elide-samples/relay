@@ -30,7 +30,7 @@ install -m 755 server/packaging/relay "$app/bin/relay"
   -H:+UnlockExperimentalVMOptions -H:+EnableFallbackCompilation -H:+ForeignAPISupport -H:+SharedArenaSupport -H:-UnlockExperimentalVMOptions \
   --exclude-config '.*netty-codec-http2?-[^/]*\.jar' '.*native-image\.properties' \
   -cp "$root/server/.dev/artifacts/install/relay/lib/*" \
-  -o "$app/libexec/relay" relay.server.MainKt
+  -o "$app/libexec/relay" dev.elide.relay.server.MainKt
 
 archive="relay-server-$version-$platform.tar.gz"
 COPYFILE_DISABLE=1 tar -C "$work" -czf "$work/$archive" relay-server

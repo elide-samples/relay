@@ -7,7 +7,7 @@
 ```sh
 ditto -x -k relay-ios-simulator-arm64.zip .
 xcrun simctl install booted Relay.app
-xcrun simctl launch booted relay.app
+xcrun simctl launch booted dev.elide.relay.app
 ```
 
 If more than one simulator is booted, replace `booted` with its UDID from `xcrun simctl list devices`. Neither source code nor Elide is needed.
@@ -23,13 +23,13 @@ scripts/package-ios.sh simulator     # dist/relay-ios-simulator-arm64.zip
 scripts/package-ios.sh device-check  # compile/archive for iPhoneOS without signing
 ```
 
-Device builds additionally require Python 3, curl and first-build access to Google Maven and Maven Central. Elide builds only for Simulator. The device packager uses its resolved compiler arguments and the matching `ios_arm64` library variants to recompile both Kotlin modules, then archives the Swift app with Xcode and embeds the device-native `RelayKit.framework`.
+For device packages, Elide builds `RelayKit.framework` with `--release`, resolving the Kotlin libraries for `ios_arm64` instead of the simulator. Xcode then embeds the framework and archives the Swift app for iPhoneOS. `device-check` needs no signing credentials; the signed `device` export also needs Python 3 to write Xcode’s export options.
 
 To export a signed IPA, install the Apple Distribution identity **with its private key** in the build account’s keychain and the corresponding unexpired distribution profile for your team and explicit app ID. For ad hoc testing, the profile must include the receiving devices. Set these variables to your actual signing configuration:
 
 ```sh
 export RELAY_IOS_TEAM='YOUR_TEAM_ID'
-export RELAY_IOS_BUNDLE_ID='com.example.relay'
+export RELAY_IOS_BUNDLE_ID='dev.elide.relay.app'
 export RELAY_IOS_PROFILE='Registered Relay Devices'
 export RELAY_IOS_IDENTITY='Apple Distribution'
 export RELAY_IOS_VERSION=1.0 RELAY_IOS_BUILD=1

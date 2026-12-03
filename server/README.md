@@ -17,7 +17,7 @@ The launcher stores rooms, media and the machine key outside the installation: `
 
 From `server/`, run `elide run` for development. Bemo, the default Netty transport, ships native libraries for Apple silicon macOS and x86-64 GNU/Linux. On other hosts, run `RELAY_TRANSPORT=netty elide run` and the server uses NIO.
 
-To compile a release on the target host, install Elide 1.6.4+, `jq`, the platform C toolchain, and GraalVM for JDK 25. Set `JAVA_HOME` to GraalVM, then run from the workspace root:
+To compile a release on the target host, install Elide 1.7.0, `jq`, the platform C toolchain, and GraalVM for JDK 25. Set `JAVA_HOME` to GraalVM, then run from the workspace root:
 
 ```sh
 scripts/package-server.sh

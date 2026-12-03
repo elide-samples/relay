@@ -1,8 +1,8 @@
 amends "elide:project.pkl"
 
+import "catalog:../elide.libs.toml" as libs
 import "elide:Android.pkl" as Android
 
-local ui = project("ui")
 local packaging = build.flags.has("ANDROID_VERSION_CODE")
 
 name = "android"
@@ -10,7 +10,7 @@ version = "1.0.0"
 description = "The Relay Android client."
 
 android {
-  namespace = "relay.app"
+  namespace = "dev.elide.relay.app"
   compileSdk = 36
   minSdk = 30
   
@@ -50,18 +50,15 @@ kotlin {
 }
 
 dependencies {
-  ui
-  "maven:org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0"
-  new Android.Libraries {
-    androidx {
-      ["activity-compose"] = "1.9.3"
-      ["lifecycle-process"] = "2.9.4"
-    }
-    compose {
-      version = "1.12.1"
-      modules { "foundation"; "animation"; if (packaging) "ui-tooling-preview" else "ui-tooling" }
-    }
-  }
+  module.project("ui")
+  libs.coroutines.android
+  Android.androidx(new {
+    ["activity-compose"] = libs.versions.activity
+    ["lifecycle-process"] = libs.versions.lifecycle
+  })
+  Android.compose(libs.versions.jetpack.compose, new {
+    "foundation"; "animation"; if (packaging) "ui-tooling-preview" else "ui-tooling"
+  })
 }
 
 artifacts {

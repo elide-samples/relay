@@ -2,14 +2,12 @@ amends "elide:project.pkl"
 
 import "elide:Ios.pkl" as Ios
 
-local ui = project("ui")
-
 name = "ios"
 version = "1.0.0"
 description = "The Relay iOS client, a SwiftUI shell around the shared Compose screens."
 
 ios {
-  bundleId = "relay.app"
+  bundleId = "dev.elide.relay.app"
   displayName = "Relay"
   deploymentTarget = "17.0"
   simulator {
@@ -30,7 +28,7 @@ kotlin {
 }
 
 dependencies {
-  ui
+  module.project("ui")
 }
 
 artifacts {

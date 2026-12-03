@@ -1,20 +1,19 @@
 amends "elide:project.pkl"
 
+import "catalog:../elide.libs.toml" as libs
+import "elide:Dependencies.pkl" as deps
 import "elide:Jvm.pkl" as Jvm
 import "pkl:platform"
 
 local engine = project("engine")
-local ktor = "3.6.1"
-local bemo = "0.5.0"
-local netty = "4.2.19.Final"
 
 local os = platform.current.operatingSystem.name
 local arch = platform.current.processor.architecture
 
 // Bemo only publishes native libraries for these two hosts. Anywhere else, run with RELAY_TRANSPORT=netty.
 local bemoNative =
-  if (os == "macOS" && arch == "aarch64") "osx-aarch64"
-  else if (os == "Linux" && arch == "amd64") "linux-x86_64-gnu"
+  if (os == "macOS" && arch == "aarch64") libs.bemo.macos.arm64
+  else if (os == "Linux" && arch == "amd64") libs.bemo.linux.x64
   else null
 
 name = "server"
@@ -30,7 +29,7 @@ sources {
 }
 
 jvm {
-  main = "relay.server.MainKt"
+  main = "dev.elide.relay.server.MainKt"
   flags { "--enable-native-access=ALL-UNNAMED" }
 }
 
@@ -42,33 +41,30 @@ kotlin {
 
 dependencies {
   engine
-  "maven:io.ktor:ktor-server-netty-jvm:\(ktor)"
-  "maven:org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0"
-  "maven:org.slf4j:slf4j-simple:2.0.19"
-  "maven:dev.elide.bemo:bemo-netty:\(bemo)"
-  "maven:dev.elide.bemo:bemo-ffm:\(bemo)"
+  libs.ktor.server.netty
+  libs.serialization.json
+  libs.bemo.netty
+  libs.bemo.ffm
+  libs.netty.transport
+  // Ktor and Bemo bring the other Netty modules, but neither requests the DNS resolver.
+  libs.netty.resolver.dns
+  deps.runtimeOnly(libs.slf4j.simple)
+  when (bemoNative != null) { deps.runtimeOnly(bemoNative) }
+}
 
-  // All Netty modules are pinned to Bemo's Netty version, the same way Bemo's Ktor example does it.
-  "maven:io.netty:netty-common:\(netty)"
-  "maven:io.netty:netty-buffer:\(netty)"
-  "maven:io.netty:netty-transport:\(netty)"
-  "maven:io.netty:netty-resolver:\(netty)"
-  "maven:io.netty:netty-resolver-dns:\(netty)"
-  "maven:io.netty:netty-handler:\(netty)"
-  "maven:io.netty:netty-codec:\(netty)"
-  "maven:io.netty:netty-codec-http3:\(netty)"
-  "maven:io.netty:netty-codec-base:\(netty)"
-  "maven:io.netty:netty-codec-compression:\(netty)"
-  "maven:io.netty:netty-codec-http:\(netty)"
-  "maven:io.netty:netty-codec-http2:\(netty)"
-  "maven:io.netty:netty-codec-dns:\(netty)"
-  "maven:io.netty:netty-transport-native-unix-common:\(netty)"
-  "maven:io.netty:netty-transport-classes-epoll:\(netty)"
-  "maven:io.netty:netty-transport-classes-kqueue:\(netty)"
-  new {
-    use = Jvm.runtimeOnly
-    requests {
-      when (bemoNative != null) { "maven:dev.elide.bemo:bemo-ffm:\(bemo):\(bemoNative)" }
+// Keep the entire Netty stack on Bemo's ABI, including Ktor's native transports.
+dependencyResolution {
+  maven {
+    pins {
+      for (moduleName in List(
+        "buffer", "common", "handler", "resolver", "resolver-dns",
+        "codec", "codec-base", "codec-classes-quic", "codec-compression", "codec-dns",
+        "codec-http", "codec-http2", "codec-http3", "codec-marshalling", "codec-native-quic", "codec-protobuf",
+        "transport", "transport-classes-epoll", "transport-classes-kqueue",
+        "transport-native-epoll", "transport-native-kqueue", "transport-native-unix-common"
+      )) {
+        ["io.netty:netty-\(moduleName)"] = libs.versions.netty
+      }
     }
   }
 }

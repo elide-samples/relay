@@ -1,8 +1,9 @@
 amends "elide:project.pkl"
 
+import "catalog:../elide.libs.toml" as libs
 import "elide:Android.pkl" as Android
+import "elide:Dependencies.pkl" as deps
 import "elide:Ios.pkl" as Ios
-import "elide:Kotlin.pkl" as Kotlin
 import "pkl:platform"
 
 // Elide's iOS target requires an Apple silicon Mac.
@@ -13,16 +14,22 @@ name = "ui"
 description = "Shared Compose screens and client state for the Android and iOS apps."
 
 android {
-  namespace = "relay.ui"
+  namespace = "dev.elide.relay.ui"
   compileSdk = 36
   minSdk = 30
 }
 
-ios = if (appleSilicon) new Ios.IosSettings { bundleId = "relay.ui" } else null
+ios = if (appleSilicon) new Ios.IosSettings { bundleId = "dev.elide.relay.ui" } else null
 
 // Declared explicitly so the source set names stay the same when iOS is disabled.
 sources {
-  ["commonMain"] { platform = "common" }
+  ["commonMain"] {
+    platform = "common"
+    dependencies {
+      libs.serialization.json
+      libs.coroutines.core
+    }
+  }
   ["commonTest"] { platform = "common"; type = "test" }
 }
 
@@ -34,21 +41,9 @@ kotlin {
 }
 
 dependencies {
-  "maven:org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0"
-  "maven:org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0"
-  // Compose for Android comes from Google's artifacts and Compose for iOS from JetBrains'.
-  new Android.Libraries {
-    // Keep this on the Jetpack Compose version that the Compose Multiplatform release below is based on.
-    compose { version = "1.12.1"; modules { "foundation"; "animation" } }
-  }
-  new {
-    consumers = Kotlin.nativeCompilations
-    requests {
-      when (appleSilicon) {
-        "maven:org.jetbrains.compose.foundation:foundation:1.12.2"
-        "maven:org.jetbrains.compose.animation:animation:1.12.2"
-      }
-    }
+  Android.compose(libs.versions.jetpack.compose, new { "foundation"; "animation" })
+  when (appleSilicon) {
+    deps.nativeCompilations(new { libs.compose.foundation; libs.compose.animation })
   }
 }
 
