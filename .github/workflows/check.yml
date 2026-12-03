@@ -1,0 +1,27 @@
+name: Check Relay
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  server:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: elide-dev/setup-elide@10fbf30cebffd3538c428369950dc2094137f02b # v4.2.0
+        with:
+          version: '1.7.0'
+          channel: release
+      - uses: graalvm/setup-graalvm@aa9f8f0403ea5923f3136e7d965d41f98c28ac37 # v1
+        with:
+          distribution: graalvm
+          java-version: '25'
+      - name: Test engine and build server
+        run: elide --no-env --no-properties build engine:cargo-test engine:jvm-test server:relay
+      - name: Test machine room protocol
+        run: RELAY_TEST_BINARY="$PWD/server/.dev/artifacts/install/relay/bin/relay" python3 server/tests/test_mcp.py

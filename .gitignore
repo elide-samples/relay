@@ -9,3 +9,12 @@ data/
 machine.key
 .machine-key-*.tmp
 /dist/
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+xcuserdata/
+__pycache__/

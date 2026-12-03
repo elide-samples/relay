@@ -4,7 +4,7 @@ import "catalog:elide.libs.toml" as libs
 import "pkl:platform"
 
 name = "relay"
-description = "A local communication line between your agents and your phone."
+description = "An Elide sample for local messaging between coding agents and your phone."
 version = read("file:.version").text.trim()
 
 toolchain {

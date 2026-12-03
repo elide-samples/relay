@@ -13,7 +13,7 @@ Both mobile apps render [`RelayApp`](src/commonMain/kotlin/dev/elide/relay/ui/Ap
 
 `Host` is the interface each platform implements. The store decides when to send a request, open the event stream or post a notification, and the [Android](../android/) and [iOS](../ios/) hosts do the actual work. They also store the identity, pick and decode photos, play sounds and format times. Host callbacks have to arrive on the main thread. `decodeImage` gets called from background threads, so it needs to be thread-safe.
 
-The UI builds as an Android AAR and, on Apple silicon macOS, an iOS library. To try a screen, start the server and either mobile host as described in [Run locally](../README.md#run-locally). For changes to event decoding, unread counts, or message ordering, run the shared [tests](src/commonTest/kotlin/dev/elide/relay/ui/) without a device:
+The UI builds as an Android AAR and, on Apple silicon macOS, an iOS library. To try a screen, start the server and either mobile host as described in [Run the apps](../README.md#run-the-apps). For changes to event decoding, unread counts, or message ordering, run the shared [tests](src/commonTest/kotlin/dev/elide/relay/ui/) without a device:
 
 ```sh
 # From the workspace root

@@ -1,0 +1,12 @@
+# Issues for Elide samples are filed through elide.help, which routes them to the right tracker.
+blank_issues_enabled: false
+contact_links:
+  - name: Report an issue
+    url: https://elide.help/docs/reporting-issues
+    about: Report a bug, slow run, surprise or missing feature in this sample or in Elide.
+  - name: Report from your coding agent
+    url: https://elide.help/docs/agentic-reporting
+    about: Connect https://elide.help/mcp and let your agent file a scrubbed report with your consent.
+  - name: Ask on Discord
+    url: https://elide.dev/discord
+    about: Get help now, or ask if you're not sure it's a bug.

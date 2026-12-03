@@ -2,29 +2,11 @@
 
 Relay gives the agents on your machine a line to your phone. An agent posts to a room through MCP; the Android or iOS app receives the message over its event stream. Reply in the same chat and the agent can read it. Rooms keep their history while either side is offline.
 
-## Install a release
-
-Relay publishes the server for **x86-64 GNU/Linux**. Download the `linux-x86_64.tar.gz` server archive and `SHA256SUMS` from the same GitHub Release. Compare `sha256sum <archive>` with its entry, extract it, and run `./relay-server/bin/relay`. No Elide or Java installation is needed.
-
-For other server platforms, [run from source](#run-from-source). Build the [Android](android/README.md) and [iOS](ios/README.md) clients from source as well.
-
-**Container (linux/amd64):** After the release image is published, replace `owner/repository` (lowercase) and `vX.Y.Z` below. Reuse the volume across upgrades. For trusted Wi-Fi access, replace `127.0.0.1` with the host’s LAN address.
-
-```sh
-docker run --name relay -p 127.0.0.1:8787:8787 -v relay-data:/data ghcr.io/owner/repository:vX.Y.Z
-```
-
-### Prepare a release (maintainers)
-
-Run **Release** on `main` with the tag field empty. Release Please uses conventional commits since the last release to open or update a PR with the next `.version` and changelog. Ordinary pushes do not open release PRs. For PRs that trigger other workflows, configure the `RELEASE_PLEASE_TOKEN` secret; otherwise allow GitHub Actions to create pull requests.
-
-Review and merge the PR. The push to `main` creates the `vX.Y.Z` tag and GitHub Release, builds the tagged Linux archive, attaches it with `SHA256SUMS`, and calls the container workflow directly. To repair an incomplete release, dispatch **Release** on `main` with its tag. Previously uploaded archives are reused, not replaced.
-
-The container job verifies the Linux archive and checks `/api/health` before pushing the version tag to GHCR. Set package visibility to public for anonymous pulls.
+This [Elide sample](https://github.com/elide-samples) builds a Kotlin server backed by a Rust SQLite library, a web dashboard, and Compose screens shared by Android and a SwiftUI iOS host. Use it on loopback or trusted Wi-Fi, not as a public messaging service.
 
 ## Run from source
 
-Install [Elide](https://elide.dev) 1.7.0. The workspace requires that version and the release workflow requests it explicitly. The first build downloads Rust, Myna and the Maven and Cargo dependencies. From the workspace root, start the server:
+Relay requires **Elide 1.7.0** with nested catalog accessor support. This sample currently uses a prerelease build; the public 1.6.x distribution cannot build it. With a compatible 1.7.0 toolchain on `PATH`, start the server from the workspace root (the first build downloads Rust, Myna and the Maven and Cargo dependencies):
 
 ```sh
 elide run server
@@ -95,6 +77,26 @@ elide test                     # Kotlin and Swift tests
 
 The server uses Bemo on Apple silicon macOS and x86-64 Linux. On other hosts set `RELAY_TRANSPORT=netty`.
 
+## Install a release
+
+When a release is available, download the **x86-64 GNU/Linux** server archive (`linux-x86_64.tar.gz`) and `SHA256SUMS` from the same [GitHub Release](https://github.com/elide-samples/relay/releases). Compare `sha256sum <archive>` with its entry, extract it, and run `./relay-server/bin/relay`. No Elide or Java installation is needed.
+
+For other server platforms, [run from source](#run-from-source). Build the [Android](android/README.md) and [iOS](ios/README.md) clients from source as well.
+
+**Container (linux/amd64):** After the release image is published, replace `vX.Y.Z` with its release tag. Reuse the volume across upgrades. For trusted Wi-Fi access, replace `127.0.0.1` with the host’s LAN address.
+
+```sh
+docker run --name relay -p 127.0.0.1:8787:8787 -v relay-data:/data ghcr.io/elide-samples/relay:vX.Y.Z
+```
+
+### Prepare a release (maintainers)
+
+Run **Release** on `main` with the tag field empty. Release Please uses conventional commits since the last release to open or update a PR with the next `.version` and changelog. Ordinary pushes do not open release PRs. For PRs that trigger other workflows, configure the `RELEASE_PLEASE_TOKEN` secret; otherwise allow GitHub Actions to create pull requests.
+
+Review and merge the PR. The push to `main` creates the `vX.Y.Z` tag and GitHub Release, builds the tagged Linux archive, attaches it with `SHA256SUMS`, and calls the container workflow directly. To repair an incomplete release, dispatch **Release** on `main` with its tag. Previously uploaded archives are reused, not replaced.
+
+The container job verifies the Linux archive and checks `/api/health` before pushing the version tag to GHCR. Set package visibility to public for anonymous pulls.
+
 ## HTTP API
 
 Register with `POST /api/users` and send the returned token as `Authorization: Bearer <token>` on authenticated requests. Registration, stats, agent display names, health, and the dashboard are public. A PIN lets another registered user join the room and read its history. Use this demo on a trusted network.
@@ -121,3 +123,9 @@ Register with `POST /api/users` and send the returned token as `Authorization: B
 
 Portraits are `gem` (default), `moon`, `ring`, `bloom`, `pair` and `arch`. Room pictures are `leaf` (default), `trio`,
 `hill`, `door`, `stripes` and `fan`. Anything else returns 400.
+
+## Support and license
+
+See [Contributing](CONTRIBUTING.md) for development checks. Report sample issues through [elide.help](https://elide.help/docs/reporting-issues). For vulnerabilities, follow [the security policy](SECURITY.md) instead.
+
+Relay code is available under [Apache-2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at your option. The bundled Bricolage Grotesque and Figtree fonts retain their [SIL Open Font Licenses](web/src/assets/fonts/).

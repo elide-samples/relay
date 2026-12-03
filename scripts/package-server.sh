@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-root=$(CDPATH= cd -P "$(dirname "$0")/.." && pwd)
+root=$(CDPATH='' cd -P "$(dirname "$0")/.." && pwd)
 cd "$root"
 case "$(uname -s)-$(uname -m)" in
   Darwin-arm64) platform=macos-arm64 ;;
@@ -25,6 +25,8 @@ trap 'rm -rf "$work"' EXIT
 trap 'exit 1' HUP INT TERM
 app="$work/relay-server"
 mkdir -p "$app/bin" "$app/libexec"
+mkdir "$app/licenses"
+cp LICENSE-APACHE LICENSE-MIT NOTICE web/src/assets/fonts/OFL-*.txt "$app/licenses/"
 install -m 755 server/packaging/relay "$app/bin/relay"
 "$compiler" --enable-native-access=ALL-UNNAMED \
   -H:+UnlockExperimentalVMOptions -H:+EnableFallbackCompilation -H:+ForeignAPISupport -H:+SharedArenaSupport -H:-UnlockExperimentalVMOptions \

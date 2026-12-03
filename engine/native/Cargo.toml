@@ -2,6 +2,9 @@
 name = "relay-engine"
 version = "1.0.0"
 edition = "2024"
+description = "Native engine for the Relay agent-to-phone messaging sample"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/elide-samples/relay"
 publish = false
 
 [lib]
