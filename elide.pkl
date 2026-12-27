@@ -8,7 +8,7 @@ description = "An Elide sample for local messaging between coding agents and you
 version = read("file:.version").text.trim()
 
 toolchain {
-  ["elide"] = "1.7.0"
+  ["elide"] = "1.7.0-rc.4"
 }
 
 workspace {
