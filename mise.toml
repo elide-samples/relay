@@ -1,0 +1,4 @@
+# Run `mise install` for Elide and hk, then `hk install --mise` for the git hooks in hk.pkl.
+[tools]
+"github:elide-dev/elide" = { version = "1.7.0", filter_bins = "elide", platforms.windows-x64.filter_bins = "elide.exe" }
+hk = "2"

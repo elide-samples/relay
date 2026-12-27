@@ -21,6 +21,14 @@ jobs:
         with:
           distribution: graalvm
           java-version: '25'
+      - name: Build and verify the landing page
+        working-directory: web
+        run: |
+          elide check --only lint src
+          elide build
+          for asset in index.html app.js styles.css bundle.css favicon.svg; do
+            test -s ".dev/sites/site/$asset"
+          done
       - name: Test engine and build server
         run: elide --no-env --no-properties build engine:cargo-test engine:jvm-test server:relay
       - name: Test machine room protocol

@@ -19,22 +19,22 @@ android {
     systemImage = "system-images;android-37.0;google_apis_playstore;arm64-v8a"
     deviceProfile = "pixel_8_pro"
   }
+}
 
-  application {
-    label = "@string/app_name"
-    icon = "@mipmap/ic_launcher"
-    roundIcon = "@mipmap/ic_launcher"
-    theme = "@style/Theme.Relay"
-    allowBackup = false
-    activities { ["MainActivity"] { launcher = true } }
-    permissions {
-      "android.permission.INTERNET"
-      "android.permission.POST_NOTIFICATIONS"
-      "android.permission.FOREGROUND_SERVICE"
-      "android.permission.FOREGROUND_SERVICE_SPECIAL_USE"
-    }
+local apk = new Android.AndroidApk {
+  label = "@string/app_name"
+  icon = "@mipmap/ic_launcher"
+  roundIcon = "@mipmap/ic_launcher"
+  theme = "@style/Theme.Relay"
+  allowBackup = false
+  activities { ["MainActivity"] { launcher = true } }
+  permissions {
+    "android.permission.INTERNET"
+    "android.permission.POST_NOTIFICATIONS"
+    "android.permission.FOREGROUND_SERVICE"
+    "android.permission.FOREGROUND_SERVICE_SPECIAL_USE"
   }
-  resources {
+  resourceValues {
     strings {
       ["app_name"] = "Relay"
       // 10.0.2.2 is how the emulator reaches the host machine's localhost.
@@ -62,9 +62,9 @@ dependencies {
 }
 
 artifacts {
-  ["app"] = new Android.AndroidApk {}
+  ["app"] = apk
   when (packaging) {
-    ["release"] = new Android.AndroidApk {
+    ["release"] = (apk) {
       release = true
       minify = false
       versionName = module.build.flags.string("ANDROID_VERSION_NAME")!!

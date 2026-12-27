@@ -1,8 +1,13 @@
 {
   "mcpServers": {
     "elide": {
+      "type": "stdio",
       "command": "elide",
       "args": ["mcp"]
+    },
+    "elide-docs": {
+      "type": "http",
+      "url": "https://elide.help/mcp"
     }
   }
 }
