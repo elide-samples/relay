@@ -1,0 +1,20 @@
+// Git hooks (https://hk.jdx.dev): format the staged files, then check the project.
+amends "hk:/Config.pkl"
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps {
+      ["fmt"] {
+        glob = List("web/src/*.js", "*.kt")
+        check = "elide fmt --check {{files}}"
+        fix = "elide fmt {{files}}"
+      }
+      ["check"] {
+        depends = "fmt"
+        check = "cd web && elide check --only lint src"
+      }
+    }
+  }
+}

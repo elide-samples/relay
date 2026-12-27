@@ -133,6 +133,7 @@ These are from Android. iOS shows the same shared screens. The operator dashboar
 From the workspace root:
 
 ```sh
+(cd web && elide check --only lint src && elide build)  # landing page in web/.dev/sites/site
 elide build                    # all workspace artifacts
 elide build engine:cargo-test  # Rust store tests
 elide test                     # Kotlin and Swift tests
@@ -145,3 +146,8 @@ The server serves the landing page at `/` and the dashboard at `/dashboard`. It 
 See [Contributing](CONTRIBUTING.md) for development checks. Report sample issues through [elide.help](https://elide.help/docs/reporting-issues), or ask on [Discord](https://elide.dev/discord). For vulnerabilities, follow [the security policy](SECURITY.md) instead.
 
 Relay code is available under [Apache-2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at your option. The bundled Bricolage Grotesque and Figtree fonts retain their [SIL Open Font Licenses](web/src/assets/fonts/).
+
+### Local checks
+
+After `mise install`, run `mise exec -- hk install --mise` to enable the optional pre-commit hook.
+It formats staged source files and runs `cd web && elide check --only lint src`.
