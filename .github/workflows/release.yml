@@ -73,6 +73,9 @@ jobs:
           channel: release
           installer: v2
           verify: 'true'
+      - name: Install Elide components
+        if: steps.assets.outputs.existing != 'true'
+        run: elide setup jvm hotspot web
       - uses: graalvm/setup-graalvm@aa9f8f0403ea5923f3136e7d965d41f98c28ac37 # v1
         if: steps.assets.outputs.existing != 'true'
         with:
