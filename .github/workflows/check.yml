@@ -13,10 +13,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: elide-dev/setup-elide@10fbf30cebffd3538c428369950dc2094137f02b # v4.2.0
+      - uses: elide-dev/setup-elide@885b57daa9d688d3b7bad0f42c816d45f3135f98 # v5.0.0
         with:
           version: '1.7.0-rc.4'
           channel: release
+          installer: v2
+          verify: 'true'
       - uses: graalvm/setup-graalvm@aa9f8f0403ea5923f3136e7d965d41f98c28ac37 # v1
         with:
           distribution: graalvm
