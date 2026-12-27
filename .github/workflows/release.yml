@@ -69,7 +69,7 @@ jobs:
       - uses: elide-dev/setup-elide@10fbf30cebffd3538c428369950dc2094137f02b # v4.2.0
         if: steps.assets.outputs.existing != 'true'
         with:
-          version: '1.7.0'
+          version: '1.7.0-rc.4'
           channel: release
       - uses: graalvm/setup-graalvm@aa9f8f0403ea5923f3136e7d965d41f98c28ac37 # v1
         if: steps.assets.outputs.existing != 'true'
