@@ -3,7 +3,7 @@ amends "elide:project.pkl"
 import "catalog:../elide.libs.toml" as libs
 import "elide:android.pkl" as Android
 import "elide:dependencies.pkl" as deps
-import "elide:ios.pkl" as Ios
+import "elide:kotlin.pkl" as Kotlin
 import "elide:sources.pkl" as Sources
 import "pkl:platform"
 
@@ -20,7 +20,7 @@ android {
   minSdk = 30
 }
 
-ios = if (appleSilicon) new Ios.IosSettings { bundleId = "dev.elide.relay.ui" } else null
+ios = if (appleSilicon) new { bundleId = "dev.elide.relay.ui" } else null
 
 // Declared explicitly so the source set names stay the same when iOS is disabled.
 sources {
@@ -51,6 +51,6 @@ dependencies {
 artifacts {
   ["ui"] = Android.aar()
   when (appleSilicon) {
-    ["ui-ios"] = new Ios.IosLibrary { name = "ui" }
+    ["ui-ios"] = (Kotlin.klib()) { name = "ui" }
   }
 }
