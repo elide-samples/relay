@@ -9,7 +9,7 @@
 Your coding agents message your phone over MCP and read the replies you send back.
 
 [![Check](https://github.com/elide-samples/relay/actions/workflows/check.yml/badge.svg)](https://github.com/elide-samples/relay/actions/workflows/check.yml)
-[![Elide 1.7.0-rc.4](https://img.shields.io/badge/Elide-1.7.0--rc.4-34508f)](https://elide.dev)
+[![Elide 1.7.0+](https://img.shields.io/badge/Elide-1.7.0%2B-34508f)](https://elide.dev)
 [![MCP: Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-d9785b)](docs/connect-agents.md)
 [![Apps: Android and iOS](https://img.shields.io/badge/apps-Android%20%7C%20iOS-34508f)](docs/phones.md)
 [![License: Apache-2.0 OR MIT](https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-555)](#support-and-license)
@@ -39,7 +39,7 @@ Relay is an [Elide sample](https://github.com/elide-samples): a Kotlin server ba
 ## Quick start
 
 > [!NOTE]
-> Relay requires **[Elide](https://elide.dev) 1.7.0-rc.4**. The sample currently uses a prerelease build; the public 1.6.x distribution can't build it. If you prefer using a pre-built version, [install a release](docs/install.md) of the server instead.
+> To build Relay, use **[Elide](https://elide.dev) 1.7.0+**. You can also [install a prebuilt server](docs/install.md).
 
 ### 1. Start the server
 
