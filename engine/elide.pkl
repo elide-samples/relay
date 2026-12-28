@@ -1,6 +1,7 @@
 amends "elide:project.pkl"
 
-import "elide:Jvm.pkl" as Jvm
+import "elide:jvm.pkl" as Jvm
+import "elide:sources.pkl" as Sources
 
 local rustVersion = "1.100.0"
 local mynaVersion = "0.19.0"
@@ -38,10 +39,10 @@ extensions {
 }
 
 sources {
-  ["bindings"] { paths { ".dev/generated/java" } }
-  ["main"] {
+  ["bindings"] = (Sources.sourceSet()) { paths { ".dev/generated/java" } }
+  ["main"] = (Sources.sourceSet()) {
     dependsOn { "bindings" }
-    resources { new { from = ".dev/native"; into = "native" } }
+    resources { (Sources.resourceRoot(".dev/native")) { into = "native" } }
   }
 }
 
@@ -50,4 +51,4 @@ jvm {
   flags { "--enable-native-access=ALL-UNNAMED" }
 }
 
-artifacts { ["engine"] = new Jvm.Jar {} }
+artifacts { ["engine"] = Jvm.jar() }

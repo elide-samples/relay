@@ -1,10 +1,10 @@
 amends "elide:project.pkl"
 
-import "elide:Web.pkl" as Web
+import "elide:web.pkl" as Web
 
 name = "web"
 description = "Standalone landing page for Relay agent-to-app messaging."
 
 artifacts {
-  ["site"] = new Web.StaticSite { srcs = "src/" }
+  ["site"] = (Web.staticSite()) { srcs = "src/" }
 }
