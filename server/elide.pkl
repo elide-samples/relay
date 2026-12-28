@@ -1,8 +1,9 @@
 amends "elide:project.pkl"
 
 import "catalog:../elide.libs.toml" as libs
-import "elide:Dependencies.pkl" as deps
-import "elide:Jvm.pkl" as Jvm
+import "elide:dependencies.pkl" as deps
+import "elide:jvm.pkl" as Jvm
+import "elide:sources.pkl" as Sources
 import "pkl:platform"
 
 local engine = project("engine")
@@ -20,10 +21,10 @@ name = "server"
 description = "Relay messaging, MCP tools, and the operator dashboard."
 
 sources {
-  ["main"] {
+  ["main"] = (Sources.sourceSet()) {
     resources {
-      new { from = "src/main/resources" }
-      new { from = "../web/src"; into = "site" }
+      Sources.resourceRoot("src/main/resources")
+      (Sources.resourceRoot("../web/src")) { into = "site" }
     }
   }
 }
@@ -70,8 +71,8 @@ dependencyResolution {
 }
 
 artifacts {
-  ["relay-server"] = new Jvm.Jar {}
-  ["relay"] = new Jvm.JvmApplication {
+  ["relay-server"] = Jvm.jar()
+  ["relay"] = (Jvm.application()) {
     from { "relay-server" }
     options { windowsStartScript = false }
   }

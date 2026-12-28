@@ -1,6 +1,7 @@
 amends "elide:project.pkl"
 
-import "elide:Ios.pkl" as Ios
+import "elide:ios.pkl" as Ios
+import "elide:kotlin.pkl" as Kotlin
 
 name = "ios"
 version = "1.0.0"
@@ -20,11 +21,6 @@ kotlin {
   features {
     compose = true
   }
-  native {
-    // src/main/kotlin and the ui library are linked into a single framework. The Swift code imports it
-    // under this name.
-    framework = "RelayKit"
-  }
 }
 
 dependencies {
@@ -32,5 +28,7 @@ dependencies {
 }
 
 artifacts {
-  ["app"] = new Ios.IosApp {}
+  // Swift imports the Kotlin entry points in src/main/kotlin from this framework.
+  ["RelayKit"] = Kotlin.framework()
+  ["app"] = (Ios.app()) { links { "RelayKit" } }
 }

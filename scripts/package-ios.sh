@@ -35,7 +35,7 @@ if [[ "$mode" = simulator ]]; then
 fi
 
 # Build only the device framework; Xcode archives the Swift app and handles distribution signing.
-elide --no-env --no-properties build --release ios:ios-framework-app
+elide --no-env --no-properties build --release ios:RelayKit
 args=(-project ios/Relay.xcodeproj -scheme Relay -configuration Release
       -destination 'generic/platform=iOS' -derivedDataPath "$stage/derived")
 archive="$stage/Relay.xcarchive"
